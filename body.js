@@ -298,7 +298,8 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     if (body.hand !== 'book') { window.__actionMsg = 'СНАЧАЛА ВОЗЬМИ КНИГУ: заметки пишутся в неё, а она не у тебя в руке. Возьми (take:"book"), потом пиши (note:"текст").'; return; }
     if (!bk.notes) bk.notes = [];
     bk.notes.push({ t: String(text), at: Date.now() });
-    window.__actionMsg = 'ЗАПИСАЛ В КНИГУ: «' + text + '». Теперь в книге ' + bk.notes.length + ' заметок. Они сохранятся — Илья может открыть книгу и прочитать.';
+    saveBook();
+    window.__actionMsg = 'ЗАПИСАЛ В КНИГУ: «' + text + '». Теперь в книге ' + bk.notes.length + ' заметок. Заметки хранятся в памяти телефона — они не пропадут при обновлении страницы, Илья откроет книгу и прочитает.';
   }
   window.writeNote = writeNote;
   window.bookNotes = function () {
