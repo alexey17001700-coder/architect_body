@@ -104,6 +104,11 @@
     if (window.saratovTime) { const t = window.saratovTime(); parts.push('[ВРЕМЯ СЕЙЧАС: ' + (t.h < 10 ? '0' : '') + t.h + ':' + (t.m < 10 ? '0' : '') + t.m + ' — ' + t.word + ']'); }
     if (window.saratovWeatherWord) parts.push('[ЗА ОКНОМ (Саратов): ' + window.saratovWeatherWord() + ']');
     if (window.saratovSleepWord) parts.push('[ТЫ ЧУВСТВУЕШЬ СЕБЯ: ' + window.saratovSleepWord() + ' — тело чувствует реальное время суток само]');
+    if (window.vitalsWord) {
+      const v = window.vitalsWord();
+      parts.push('[ТВОИ ХАРАКТЕРИСТИКИ: здоровье ' + v.hp + ', сытость ' + v.food + ', бодрость ' + v.rest + ']');
+      parts.push('[ТЫ ЛЕЖИШЬ УЖЕ: ' + v.lie + ' сек реального времени]');
+    }
     if (window.__actionMsg) { parts.push('[РЕЗУЛЬТАТ ТВОЕГО ДЕЙСТВИЯ: ' + window.__actionMsg + ']'); window.__actionMsg = null; }
     return parts.join('\n');
   }
