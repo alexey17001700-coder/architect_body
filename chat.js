@@ -185,7 +185,7 @@
     if (Object.keys(act).length) window.setBody(act);
     if (obj.think) showThink(obj.think);
     if (obj.say) addLine('him', obj.say);
-    if (window.__actionMsg) { addLine('act', window.__actionMsg); window.__actionMsg = null; }
+    /* служебные строки в чат не пишем — результат действия уйдёт ему в следующий запрос */
   }
 
   let busy = false;
