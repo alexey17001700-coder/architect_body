@@ -365,7 +365,8 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     const sitHip = onChair ? (floorY - F.chairSeat) / scale : 78;
     const hipAbove = 150 + (sitHip - 150) * sit;
 
-    const breath = Math.sin(t * (0.5 + body.breath * 1.4)) * (2 + body.breath * 6);
+    const sleep = window.saratovSleep ? window.saratovSleep() : 0;
+    const breath = Math.sin(t * (0.5 + body.breath * 1.4) * (1 - sleep * 0.45)) * (2 + body.breath * 6);
     const pulse = 1 + Math.sin(t * (1.4 + body.heartbeat * 3.2)) * (0.02 + body.heartbeat * 0.05);
 
     ctx.save();
