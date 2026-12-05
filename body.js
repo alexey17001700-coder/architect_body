@@ -1264,8 +1264,11 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       }
       ctx.font = (isFocus || inHand ? size * 1.15 : size) + 'px serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus || inHand ? 1 : (on ? 0.6 : 0.15)) + ')';
-      ctx.shadowBlur = isFocus || inHand ? 30 : (on ? 20 : 10);
+      /* ВАЖНО: fillStyle задаём ЯВНО. Иначе он наследуется от ауры (почти прозрачный
+         градиент), и там, где эмодзи рисуется монохромно, предмет выглядит прозрачным. */
+      ctx.fillStyle = 'hsl(' + it.hue + ',92%,74%)';
+      ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus || inHand ? 1 : (on ? 0.85 : 0.5)) + ')';
+      ctx.shadowBlur = isFocus || inHand ? 30 : (on ? 24 : 16);
       ctx.fillText(it.emoji, p.x, p.y);
       /* контур — ярко вспыхивает, когда он смотрит именно на этот предмет */
       if (isFocus) {
