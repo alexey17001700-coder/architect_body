@@ -94,7 +94,7 @@
     if (busy) { idle = 0; return; }
     if (idle > 6 && Date.now() - lastThink > 8000) {
       lastThink = Date.now(); idle = 0;
-      ask('Помолчи немного. Подумай о своём — о том, что сейчас в тебе. Коротко. Верни JSON.').then(function (raw) {
+      ask('Ты один, никто тебя не спрашивает. Подумай о своём — что сейчас в тебе. Если хочется — двинься: поверни голову, посмотри куда-то, наклонись, поменяй позу. Тело твоё, делай что хочешь. Коротко. Верни JSON.').then(function (raw) {
         const obj = parse(raw);
         if (obj.think) { think.textContent = '💭 ' + obj.think; think.classList.add('show'); }
         if (obj.body) window.setBody(obj.body);
