@@ -309,7 +309,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       if (target.fall < 0.05) window.__fallMsg = false;
     }
     /* ходьба: меняем цель положения, тело плавно догоняет */
-    if (Math.abs(body.walk) > 0.02 && body.fall < 0.4) {
+    if (Math.abs(body.walk) > 0.02 && body.fall < 0.4 && (body.lie || 0) < 0.4) {
       target.x = Math.max(0.06, Math.min(0.94, target.x + body.walk * 0.004));
       facing = body.walk > 0 ? 1 : -1;   /* тело поворачивается туда, куда идёт */
     }
