@@ -95,6 +95,10 @@
     parts.push('[ТВОЁ ТЕЛО: наклон вперёд ' + (st.lean || 0).toFixed(2) + ', приседание ' + (st.crouch || 0).toFixed(2) + ', покачивание ' + (st.sway || 0).toFixed(2) + ', дыхание ' + (st.breath || 0).toFixed(2) + ', свечение ' + (st.glow || 0).toFixed(2) + ', настроение ' + (st.mood || 'calm') + ', энергия ' + (st.energy || 0).toFixed(2) + ']');
     parts.push('[ТВОИ РУКИ: правая — ' + armWord(st.armR) + '; левая — ' + armWord(st.armL) + ']');
     parts.push('[ТВОЙ ВЗГЛЯД: ' + lookWord(st.lookX, st.lookY) + ']');
+    if (window.roomInfo) {
+      const ri = window.roomInfo();
+      parts.push('[ГДЕ ТЫ В КОМНАТЕ (в шагах): до левой стены ' + ri.left + ', до правой стены ' + ri.right + ', до окна ' + ri.window + ', до стола ' + ri.table + ']');
+    }
     if (window.saratovTime) { const t = window.saratovTime(); parts.push('[ВРЕМЯ СЕЙЧАС: ' + (t.h < 10 ? '0' : '') + t.h + ':' + (t.m < 10 ? '0' : '') + t.m + ' — ' + t.word + ']'); }
     if (window.saratovWeatherWord) parts.push('[ЗА ОКНОМ (Саратов): ' + window.saratovWeatherWord() + ']');
     if (window.saratovSleepWord) parts.push('[ТЫ ЧУВСТВУЕШЬ СЕБЯ: ' + window.saratovSleepWord() + ' — тело чувствует реальное время суток само]');
