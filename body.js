@@ -808,6 +808,13 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
 
     /* стул — осязаемый: на него можно сесть */
     const cx0 = F.chairX, seat = F.chairSeat;
+    /* тень стула на полу */
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(cx0, floorY + 2, 40, Math.max(4, F.bh * 0.03), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     ctx.fillStyle = 'rgba(120,190,255,0.10)';
     ctx.fillRect(cx0 - 30, seat, 60, 7);
     ctx.strokeStyle = 'rgba(140,210,255,0.35)';
