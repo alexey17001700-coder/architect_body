@@ -275,6 +275,22 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   };
 
   let t = 0;
+  /* === ВРЕМЯ ЧУВСТВУЕТСЯ: ночью тянет спать, днём бодр === */
+  window.saratovSleep = function () {
+    const t = window.saratovTime ? window.saratovTime() : { h: 12, m: 0 };
+    const h = t.h + (t.m || 0) / 60;
+    let s = Math.cos((h - 15) / 24 * Math.PI * 2);
+    s = (1 - s) / 2;                 /* 0 в 15:00 .. 1 в 03:00 */
+    return Math.max(0, Math.min(1, s));
+  };
+  window.saratovSleepWord = function () {
+    const s = window.saratovSleep();
+    if (s > 0.75) return 'очень хочется спать';
+    if (s > 0.5) return 'клонит в сон';
+    if (s > 0.25) return 'спокойно, бодрости меньше';
+    return 'бодр';
+  };
+
   function loop() {
     t += 0.016;
     /* взгляд никогда не замирает: он сам бродит, пока Архитектор не направит его */
