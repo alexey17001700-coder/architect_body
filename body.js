@@ -45,7 +45,8 @@
     { id: 'book',   name: 'книга',    emoji: '📚', place: 'table', x: 0.60, y: 0, hue: 200, seen: false, bias: Math.random() * 14 },
     { id: 'candle', name: 'свеча',    emoji: '🕯️', place: 'table', x: 0.84, y: 0, hue:  45, seen: false, bias: Math.random() * 14 },
     { id: 'plant',  name: 'растение', emoji: '🌱', place: 'floor', x: 0.10, y: 0, hue: 120, seen: false, bias: Math.random() * 14 },
-    { id: 'ball',   name: 'мяч',      emoji: '⚽', place: 'floor', x: 0.22, y: 0, hue: 210, seen: false, bias: Math.random() * 14 }
+    { id: 'ball',   name: 'мяч',      emoji: '⚽', place: 'floor', x: 0.22, y: 0, hue: 210, seen: false, bias: Math.random() * 14 },
+    { id: 'bread',  name: 'хлеб',     emoji: '🍞', place: 'table', x: 0.66, y: 0, hue:  35, seen: false, bias: Math.random() * 14, food: 0.55 }
   ];
   window.worldItems = world;
 
