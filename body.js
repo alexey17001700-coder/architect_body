@@ -48,6 +48,8 @@
     F.chairX = W * 0.40; F.chairSeat = floorY - bh * 0.42;
     F.window = { x: W * 0.30, y: H * 0.12, w: W * 0.20, h: H * 0.24 };
     F.mirror = { x: W * 0.08, y: H * 0.20, w: W * 0.12, h: H * 0.16 };
+/* часы на стене — справа от окна, свободное место */
+F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     return scale;
   }
 
