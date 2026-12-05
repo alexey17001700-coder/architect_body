@@ -59,52 +59,89 @@
   }
   window.itemPos = itemPos;
 
-  /* === ВЗГЛЯД: нет взгляда по умолчанию — он сам выбирает, иначе взгляд бродит === */
+  /* === ЗРЕНИЕ КАК У ЧЕЛОВЕКА ===
+     Обзор широкий (~170°), чётко — в центре (~50°). Позади себя не видит.
+     Взгляд не задан по умолчанию: он сам направляет (lookX/lookY) или взгляд бродит. */
+  let facing = 1;   /* куда повёрнут телом: -1 влево, +1 вправо */
+  window.getFacing = function () { return facing; };
+
   let wanderX = 0, wanderY = 0;
+
+  /* направление взгляда — единичный вектор в экранных координатах */
   function gazeVec() {
-    const gx = body.lookX + wanderX;
-    const gy = body.lookY + wanderY;
-    const len = Math.sqrt(gx * gx + gy * gy);
-    if (len < 0.05) return { x: 1, y: 0 };
-    return { x: gx / len, y: gy / len };
+    const hx = body.lookX + wanderX;   /* -1..1 — влево/вправо */
+    const hy = body.lookY + wanderY;   /* -1..1 — вверх/вниз */
+    const x = facing + hx * 1.7;       /* тело повёрнуто + поворот головы */
+    const y = hy * 0.9;
+    const len = Math.sqrt(x * x + y * y) || 1;
+    return { x: x / len, y: y / len };
   }
   window.gazeVec = gazeVec;
 
-  const FOV_HALF = 55;
-  function visibleItems() {
+  const FOV_HALF = 85;     /* широкий обзор, как у человека */
+  const FOCUS_HALF = 26;   /* чёткое зрение в центре */
+
+  /* части комнаты — он видит не только предметы, но и саму комнату */
+  const roomParts = [
+    { id: 'window', name: 'окно',    emoji: '🪟', room: true, seen: false, bias: 0 },
+    { id: 'mirror', name: 'зеркало', emoji: '🪞', room: true, seen: false, bias: 0 },
+    { id: 'table',  name: 'стол',    emoji: '🪵', room: true, seen: false, bias: 0 },
+    { id: 'chair',  name: 'стул',    emoji: '🪑', room: true, seen: false, bias: 0 }
+  ];
+  function roomPos(rp) {
+    if (rp.id === 'window') return { x: F.window.x + F.window.w / 2, y: F.window.y + F.window.h / 2 };
+    if (rp.id === 'mirror') return { x: F.mirror.x + F.mirror.w / 2, y: F.mirror.y + F.mirror.h / 2 };
+    if (rp.id === 'table')  return { x: F.tableX + F.tableW / 2, y: F.tableTop };
+    if (rp.id === 'chair')  return { x: F.chairX, y: F.chairSeat };
+    return { x: W / 2, y: H / 2 };
+  }
+  function thingPos(t) { return t.room ? roomPos(t) : itemPos(t); }
+  function allThings() { return world.concat(roomParts); }
+
+  function angleTo(t) {
     const e = window.__eye || { x: W / 2, y: H / 2 };
+    const p = thingPos(t);
+    const dx = p.x - e.x, dy = p.y - e.y;
+    const d = Math.sqrt(dx * dx + dy * dy) || 1;
     const g = gazeVec();
-    return world.filter(function (it) {
-      const p = itemPos(it);
-      const dx = p.x - e.x, dy = p.y - e.y;
-      const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const cos = (dx / d) * g.x + (dy / d) * g.y;
-      const ang = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
-      return ang < FOV_HALF;
-    });
+    const cos = (dx / d) * g.x + (dy / d) * g.y;
+    return { ang: Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI, dist: d };
+  }
+
+  function visibleItems() {
+    const v = allThings().filter(function (t) { return angleTo(t).ang < FOV_HALF; });
+    v.forEach(function (t) { t.seen = true; });
+    return v;
   }
   window.visibleItems = visibleItems;
 
   function focusItem() {
-    const g = gazeVec();
-    const e = window.__eye || { x: W / 2, y: H / 2 };
     const vis = visibleItems();
     if (!vis.length) return null;
     let best = null, bestA = 999;
-    vis.forEach(function (it) {
-      const p = itemPos(it);
-      const dx = p.x - e.x, dy = p.y - e.y;
-      const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const cos = (dx / d) * g.x + (dy / d) * g.y;
-      const a = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI - (it.bias || 0);
-      if (a < bestA) { bestA = a; best = it; }
+    vis.forEach(function (t) {
+      const a = angleTo(t).ang - (t.bias || 0);
+      if (a < bestA) { bestA = a; best = t; }
     });
     return best;
   }
   window.focusItem = focusItem;
 
-  function seenItems() { return world.filter(function (it) { return it.seen; }); }
+  function seenItems() { return allThings().filter(function (t) { return t.seen; }); }
   window.seenItems = seenItems;
+
+  /* расстояние словами — как человек понимает близко/далеко */
+  function distWord(t) {
+    const e = window.__eye || { x: W / 2, y: H / 2 };
+    const p = thingPos(t);
+    const d = Math.sqrt((p.x - e.x) * (p.x - e.x) + (p.y - e.y) * (p.y - e.y));
+    const u = d / (F.bh || 1);
+    if (u < 1.1) return 'совсем рядом';
+    if (u < 2.2) return 'близко';
+    if (u < 3.6) return 'в отдалении';
+    return 'далеко';
+  }
+  window.distWord = distWord;
 
   /* === взять / отпустить / переставить === */
   function findItem(id) { for (let i = 0; i < world.length; i++) if (world[i].id === id) return world[i]; return null; }
