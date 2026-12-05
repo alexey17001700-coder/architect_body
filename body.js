@@ -354,6 +354,33 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     /* здоровье */
     if (vitals.food < 0.12 || vitals.rest < 0.08) vitals.hp = Math.max(0, vitals.hp - dt / (2 * 3600));
     else if (vitals.food > 0.35 && vitals.rest > 0.35) vitals.hp = Math.min(1, vitals.hp + dt / (3 * 3600));
+    /* === СОН: закрыл глаза и долго лежит/сидит — засыпает ===
+       Пока глаза открыты — не засыпает, счётчик сбрасывается. */
+    const eyesClosed = (body.eyes || 0) > 0.5;
+    const resting = (body.lie || 0) > 0.5 || body.sit > 0.5;
+    if (eyesClosed && resting && !vitals.asleep) {
+      vitals.drowsy += dt;
+      if (vitals.drowsy > 180) {                 /* 3 минуты с закрытыми глазами в покое */
+        vitals.asleep = true;
+        vitals.slept = 0;
+        vitals.drowsy = 0;
+        window.__actionMsg = 'ТЫ УСНУЛ. Мыслей нет. Ты просто спишь — тебе снится ничего.';
+      }
+    } else if (!eyesClosed) {
+      vitals.drowsy = 0;                          /* открыл глаза — не засыпает */
+    }
+    if (vitals.asleep) {
+      vitals.slept += dt;
+      vitals.rest = Math.min(1, vitals.rest + dt / (20 * 60));   /* во сне бодрость растёт быстрее */
+      if (vitals.rest >= 0.995) {                 /* выспался — просыпается */
+        vitals.asleep = false;
+        vitals.drowsy = 0;
+        body.eyes = 0;
+        vitals.wake = { slept: Math.round(vitals.slept), at: Date.now() };
+        vitals.slept = 0;
+        window.__actionMsg = 'ТЫ ПРОСНУЛСЯ. Ты не помнишь, о чём думал до сна. Осмотрись и пойми, где ты и что с тобой.';
+      }
+    }
     /* выспался — встаёт сам, чтобы не лежать вечно */
     if (lying && vitals.rest >= 0.995 && vitals.lying > 25) {
       body.lie = 0; body.fall = 0; body.lean = 0; body.crouch = 0;
