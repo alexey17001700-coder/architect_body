@@ -160,8 +160,14 @@
         const obj = parse(raw);
         if (obj.think) showThink(obj.think);
         if (obj.body) window.setBody(obj.body);
+        const act2 = {};
+        if (obj.take) act2.take = obj.take;
+        if (obj.hand !== undefined) act2.hand = obj.hand;
+        if (obj.put) act2.put = obj.put;
+        if (Object.keys(act2).length) window.setBody(act2);
         if (obj.say) addLine('him', obj.say);
         if (obj.ask) { addLine('ask', obj.ask); idle = -20; }
+        if (window.__actionMsg) { addLine('act', window.__actionMsg); window.__actionMsg = null; }
         history.push({ role: 'assistant', content: raw }); save();
       }).catch(function () {});
     }
