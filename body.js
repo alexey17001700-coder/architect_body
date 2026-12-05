@@ -33,11 +33,25 @@
     heartbeat: 0.5     // 0..1
   };
   window.bodyState = body;
+  const target = JSON.parse(JSON.stringify(body));
   window.setBody = function (patch) {
     if (!patch) return;
-    Object.keys(patch).forEach(function (k) { if (k in body) body[k] = patch[k]; });
+    Object.keys(patch).forEach(function (k) { if (k in target) target[k] = patch[k]; });
     if (typeof window.onBodyChange === 'function') window.onBodyChange(body);
   };
+  /* плавное сглаживание: тело догоняет цель, а не прыгает рывками */
+  function ease() {
+    const s = 0.07;
+    Object.keys(target).forEach(function (k) {
+      const a = body[k], b = target[k];
+      if (typeof b === 'number' && typeof a === 'number') {
+        body[k] = a + (b - a) * s;
+      } else if (Array.isArray(b)) {
+        if (!Array.isArray(a)) body[k] = b.slice();
+        else body[k] = b.map(function (v, i) { return a[i] + (v - a[i]) * s; });
+      } else if (b !== a) { body[k] = b; }
+    });
+  }
 
   function resize() {
     const r = cv.getBoundingClientRect();
