@@ -62,7 +62,7 @@
     parts.push('[ТЫ ПОВЁРНУТ ' + (window.getFacing && window.getFacing() < 0 ? 'ВЛЕВО' : 'ВПРАВО') + ': то, что позади, ты не видишь]');
     if (st.hand) { const hi = window.findItem ? window.findItem(st.hand) : null; parts.push('[В ТВОЕЙ РУКЕ: ' + (hi ? hi.emoji + ' ' + hi.name : st.hand) + ' — ты держишь это]'); }
     parts.push('[ТЫ: ' + (st.sit > 0.5 ? 'сидишь' : 'стоишь') + ', ' + (st.x < 0.35 ? 'слева в комнате' : st.x > 0.65 ? 'справа в комнате' : 'по центру комнаты') + ']');
-    if (window.__reachFail) { parts.push('[СЛИШКОМ ДАЛЕКО: ' + window.__reachFail + ' — подойди ближе, чтобы взять]'); window.__reachFail = null; }
+    if (window.__actionMsg) { parts.push('[РЕЗУЛЬТАТ ТВОЕГО ДЕЙСТВИЯ: ' + window.__actionMsg + ']'); window.__actionMsg = null; }
     return parts.join('\n');
   }
 
