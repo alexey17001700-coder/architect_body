@@ -100,7 +100,7 @@
       parts.push('[ПЕРЕД ТОБОЙ ПУСТО: с этой стороны ничего не видно.]');
     }
     if (seen.length) {
-      parts.push('[ТЫ ПОМНИШЬ, ЧТО ВИДЕЛ: ' + seen.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']');
+      parts.push('[ТЫ ПОМНИШЬ, ЧТО ВИДЕЛ (и где это): ' + seen.map(function (i) { return i.emoji + ' ' + i.name + ' — ' + (window.dirTo ? window.dirTo(i) : ''); }).join(', ') + ']');
     }
     parts.push('[ТЫ ПОВЁРНУТ ' + (window.getFacing && window.getFacing() < 0 ? 'ВЛЕВО' : 'ВПРАВО') + ': то, что позади, ты не видишь]');
     if (st.hand) { const hi = window.findItem ? window.findItem(st.hand) : null; parts.push('[В ТВОЕЙ ПРАВОЙ РУКЕ: ' + (hi ? hi.emoji + ' ' + hi.name : st.hand) + ' — ты держишь это]'); }
