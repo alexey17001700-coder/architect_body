@@ -173,6 +173,27 @@
     ctx.restore();
   }
 
+  /* предметы мира: бледные, пока не попали во взгляд; яркие — когда увидел */
+  function drawWorld() {
+    const cx = W / 2;
+    const vis = visibleItems();
+    world.forEach(function (it) {
+      const px = cx + it.x * W * 0.9;
+      const py = H * 0.46 + it.y * H * 0.8;
+      const on = vis.indexOf(it) >= 0;
+      if (on) it.seen = true;
+      const a = on ? 1 : (it.seen ? 0.45 : 0.10);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = (on ? 42 : 34) + 'px serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (on ? 0.9 : 0.2) + ')';
+      ctx.shadowBlur = on ? 26 : 6;
+      ctx.fillText(it.emoji, px, py);
+      ctx.restore();
+    });
+  }
+
   /* рука из углов: 0° = вниз, 90° = в сторону, 180° = вверх */
   function armFromAngles(side, shY, a) {
     const upper = 72, fore = 66;
