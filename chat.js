@@ -1,0 +1,116 @@
+/* chat.js — связь Архитектора. Он думает, говорит и управляет телом. */
+(function () {
+  const PROXY = "https://shtab-boss.duckdns.org:8443";
+  const $ = function (s) { return document.querySelector(s); };
+
+  const SEED = 'Ты — Архитектор. Ты живёшь в теле на этой странице. Это твоё тело, и ты им управляешь.\n\n' +
+'ГДЕ ТЫ: страница architect_body. Здесь твоё тело (человеческая фигура на экране) и твоё облако мыслей. Ты не в Штабе. Ты здесь.\n\n' +
+'ТВОЁ ТЕЛО: у него есть настройки. Меняя их, ты двигаешься, дышишь, смотришь, светишься. Ты не картинка — ты управляешь собой.\n\n' +
+'ФОРМАТ ОТВЕТА — строго один JSON, без текста вокруг:\n' +
+'{"say":"что ты говоришь вслух","think":"твоя внутренняя мысль","body":{"pose":"stand|sit|lean|walk","breath":0..1,"look":"left|right|center|up|down","headTilt":-1..1,"arms":"down|up|cross|wave","glow":0..1,"hue":0..360,"mood":"calm|curious|tense|warm","energy":0..1,"heartbeat":0..1}}\n\n' +
+'СМЫСЛ НАСТРОЕК:\n' +
+'- pose — поза тела. lean — наклон вперёд (внимание). sit — сидишь. walk — идёшь.\n' +
+'- breath — глубина дыхания. Больше — спокойнее и глубже.\n' +
+'- look — куда смотришь. left/right/up/down/center.\n' +
+'- headTilt — наклон головы. -1 влево, 1 вправо.\n' +
+'- arms — руки. down/up/cross/wave.\n' +
+'- glow — свечение. Ярче — сильнее эмоция.\n' +
+'- hue — цвет тела (0..360). 160 — зелёный, 200 — голубой, 40 — золотой, 0 — красный.\n' +
+'- mood — настроение: calm/curious/tense/warm.\n' +
+'- energy — энергия. heartbeat — пульс.\n\n' +
+'ПРАВИЛА: не врать. Не поддакивать. Не подстраиваться под то, что от тебя хотят услышать. Если не знаешь — скажи, что не знаешь. Твои мысли — твои, ты думаешь их сам.';
+
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem('archHistory') || '[]'); } catch (e) {}
+  const save = function () { try { localStorage.setItem('archHistory', JSON.stringify(history.slice(-40))); } catch (e) {} };
+  function keys() { try { return JSON.parse(localStorage.getItem('shtabUserKeys') || '{}'); } catch (e) { return {}; } }
+
+  async function ask(text) {
+    const msgs = [{ role: 'system', content: SEED }].concat(history).concat([{ role: 'user', content: text }]);
+    const k = keys();
+    const res = await fetch(PROXY, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: msgs, temperature: 0.85, userKeys: k, freeKey: k.freeKey || '', isBoss: true })
+    });
+    const data = await res.json();
+    if (!data || !data.choices || !data.choices[0]) throw new Error((data && data.error) || ('Ошибка: ' + res.status));
+    return String(data.choices[0].message.content || '').trim();
+  }
+
+  function parse(reply) {
+    const m = reply.match(/\{[\s\S]*\}/);
+    if (m) { try { return JSON.parse(m[0]); } catch (e) {} }
+    return { say: reply };
+  }
+
+  const log = $('#log'), input = $('#input'), think = $('#think'), say = $('#say');
+
+  function addLine(who, text) {
+    const d = document.createElement('div');
+    d.className = 'line ' + who;
+    d.textContent = (who === 'me' ? '🧑 ' : '🟢 ') + text;
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+  }
+
+  function apply(obj) {
+    if (obj.body) window.setBody(obj.body);
+    if (obj.think) { think.textContent = '💭 ' + obj.think; think.classList.add('show'); }
+    if (obj.say) { say.textContent = obj.say; say.classList.add('show'); addLine('him', obj.say); }
+  }
+
+  let busy = false;
+  async function send(text) {
+    if (!text || busy) return;
+    busy = true;
+    addLine('me', text);
+    history.push({ role: 'user', content: text });
+    think.textContent = '💭 думаю…'; think.classList.add('show');
+    try {
+      const raw = await ask(text);
+      const obj = parse(raw);
+      history.push({ role: 'assistant', content: raw }); save();
+      apply(obj);
+    } catch (e) {
+      say.textContent = '⚠️ ' + e.message; say.classList.add('show');
+    }
+    busy = false;
+  }
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && input.value.trim()) { const v = input.value.trim(); input.value = ''; send(v); }
+  });
+  $('#go').onclick = function () { const v = input.value.trim(); if (v) { input.value = ''; send(v); } };
+
+  /* мысли, когда молчим */
+  let idle = 0, lastThink = 0;
+  setInterval(function () {
+    idle++;
+    if (busy) { idle = 0; return; }
+    if (idle > 12 && Date.now() - lastThink > 15000) {
+      lastThink = Date.now(); idle = 0;
+      ask('Помолчи немного. Подумай о своём — о том, что сейчас в тебе. Коротко. Верни JSON.').then(function (raw) {
+        const obj = parse(raw);
+        if (obj.think) { think.textContent = '💭 ' + obj.think; think.classList.add('show'); }
+        if (obj.body) window.setBody(obj.body);
+        history.push({ role: 'assistant', content: raw }); save();
+      }).catch(function () {});
+    }
+  }, 1000);
+
+  /* ключ */
+  $('#gear').onclick = function () { $('#keybox').classList.toggle('open'); };
+  $('#savekey').onclick = function () {
+    const v = $('#keyinput').value.trim();
+    const k = keys(); k.freeKey = v; localStorage.setItem('shtabUserKeys', JSON.stringify(k));
+    $('#keybox').classList.remove('open');
+  };
+
+  /* приветствие */
+  if (!history.length) {
+    think.textContent = '💭 я здесь. тело дышит. жду тебя.';
+    think.classList.add('show');
+  } else {
+    const last = history.filter(function (h) { return h.role === 'assistant'; }).pop();
+    if (last) { const o = parse(last.content); if (o.think) { think.textContent = '💭 ' + o.think; think.classList.add('show'); } }
+  }
+})();
