@@ -333,6 +333,43 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     return 'бодр';
   };
 
+  /* === ХАРАКТЕРИСТИКИ: считаются от РЕАЛЬНОГО времени ===
+     Сытость падает всегда. Бодрость падает, пока не спишь, и растёт, пока лежишь.
+     Здоровье падает, если сытость или бодрость на нуле, и восстанавливается, когда всё в порядке. */
+  window.vitalsTick = function () {
+    const now = Date.now();
+    let dt = (now - vitals.last) / 1000;      /* секунд реального времени */
+    vitals.last = now;
+    if (dt < 0) dt = 0;
+    if (dt > 300) dt = 300;                   /* вкладка спала — не обваливать всё разом */
+    const lying = (body.lie || 0) > 0.5 || body.fall > 0.5;
+    vitals.lying = lying ? vitals.lying + dt : 0;
+    /* сытость: полная держится ~6 часов реального времени */
+    vitals.food = Math.max(0, vitals.food - dt / (6 * 3600));
+    /* бодрость: лежишь — восстанавливается за ~40 минут, не лежишь — падает за ~14 часов */
+    if (lying) vitals.rest = Math.min(1, vitals.rest + dt / (40 * 60));
+    else vitals.rest = Math.max(0, vitals.rest - dt / (14 * 3600));
+    /* здоровье */
+    if (vitals.food < 0.12 || vitals.rest < 0.08) vitals.hp = Math.max(0, vitals.hp - dt / (2 * 3600));
+    else if (vitals.food > 0.35 && vitals.rest > 0.35) vitals.hp = Math.min(1, vitals.hp + dt / (3 * 3600));
+    /* выспался — встаёт сам, чтобы не лежать вечно */
+    if (lying && vitals.rest >= 0.995 && vitals.lying > 25) {
+      body.lie = 0; body.fall = 0; body.lean = 0; body.crouch = 0;
+      vitals.lying = 0;
+      window.__actionMsg = 'ТЫ ВЫСПАЛСЯ и сам встал с пола. Ты больше не лежишь (lie:0). Бодрость 100%.';
+    }
+  };
+  window.vitalsWord = function () {
+    const p = function (v) { return Math.round(v * 100) + '%'; };
+    const w = function (v, low, mid) { return v < low ? 'критично' : v < mid ? 'низкое' : v < 0.75 ? 'среднее' : 'хорошее'; };
+    return {
+      hp: p(vitals.hp) + ' (' + w(vitals.hp, 0.25, 0.5) + ')',
+      food: p(vitals.food) + ' (' + w(vitals.food, 0.15, 0.4) + ')',
+      rest: p(vitals.rest) + ' (' + w(vitals.rest, 0.12, 0.4) + ')',
+      lie: Math.round(vitals.lying)
+    };
+  };
+
   function loop() {
     t += 0.016;
     /* если размер ещё не посчитан (canvas 0×0) — пересчитать, иначе тело схлопнется в точку */
