@@ -2,8 +2,17 @@
 (function () {
   const cv = document.getElementById('body');
   const ctx = cv.getContext('2d');
-  let W = 0, H = 0;
+  let W = 0, H = 0;              /* размер КОМНАТЫ в пикселях (пропорции заданы жёстко) */
+  let CW = 0, CH = 0;            /* размер всего экрана (canvas) */
+  let OX = 0, OY = 0;            /* смещение комнаты на экране — центрирование */
   const DPR = Math.min(2, window.devicePixelRatio || 1);
+
+  /* === РАЗМЕР КОМНАТЫ ЗАДАН ЖЁСТКО ===
+     Комната всегда одной формы и одного размера относительно себя — на телефоне и на ПК.
+     Пропорции квартиры: 1000 x 1400 виртуальных единиц.
+     Она вписывается в экран целиком и центрируется: лево и право не выходят за экран. */
+  const ROOM_W = 1000, ROOM_H = 1400;
+  window.roomOffset = function () { return { x: OX, y: OY, w: W, h: H }; };
 
   /* === КОМНАТА === */
   const ROOM = { floorY: 0.88, wallTop: 0.05 };
