@@ -174,6 +174,26 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   }
   window.distWord = distWord;
 
+  /* куда предмет относительно тела — чтобы он знал, куда смотреть и идти */
+  function dirTo(t) {
+    const e = window.__eye || { x: W / 2, y: H / 2 };
+    const p = thingPos(t);
+    const dx = p.x - e.x, dy = p.y - e.y;
+    const f = window.getFacing ? window.getFacing() : 1;
+    const fwd = dx * f;   /* >0 — впереди, <0 — позади */
+    let h = '';
+    if (fwd > W * 0.05) h = 'впереди';
+    else if (fwd < -W * 0.05) h = 'позади';
+    let v = '';
+    if (dy > H * 0.05) v = 'ниже';
+    else if (dy < -H * 0.05) v = 'выше';
+    if (h && v) return h + ' и ' + v;
+    if (h) return h;
+    if (v) return 'прямо ' + v;
+    return 'прямо передо мной';
+  }
+  window.dirTo = dirTo;
+
   /* дотягивается ли рука до предмета — он должен видеть свою руку */
   function reachWord(t) {
     const p = thingPos(t);
