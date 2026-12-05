@@ -446,7 +446,12 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       '<div class="v">' + face(vitals.food, 0.15, 0.4) + ' сытость <b>' + p(vitals.food) + '%</b></div>' +
       '<div class="v">' + face(vitals.rest, 0.12, 0.4) + ' бодрость <b>' + p(vitals.rest) + '%</b></div>' +
       '<div class="v">' + eye + '</div>' +
-      '<div class="v">' + sl + '</div>';
+      '<div class="v">' + sl + '</div>' +
+      (function () {
+        const sd = window.sleepDesire ? window.sleepDesire() : 0;
+        const f = sd < 0.15 ? '🙂' : sd < 0.4 ? '😌' : sd < 0.7 ? '😪' : '😴';
+        return '<div class="v">' + f + ' хочется спать <b>' + Math.round(sd * 100) + '%</b></div>';
+      })();
   };
 
   function loop() {
