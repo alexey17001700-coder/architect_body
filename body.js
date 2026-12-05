@@ -380,6 +380,7 @@
 
     /* позиции для внешнего мира */
     window.__headY = floorY + headY * scale * pulse;
+    window.__fallen = body.fall > 0.4;
     window.__eye = { x: bx + hx * scale, y: floorY + (headY - 4) * scale };
     const hLocal = hands.r[2];
     window.__hand = { x: bx + (hLocal[0] + swayX) * scale, y: floorY + hLocal[1] * scale };
