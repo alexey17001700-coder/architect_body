@@ -144,17 +144,36 @@
   window.distWord = distWord;
 
   /* === взять / отпустить / переставить === */
-  function findItem(id) { for (let i = 0; i < world.length; i++) if (world[i].id === id) return world[i]; return null; }
+  /* ищем гибко: по id, по русскому имени, по эмодзи — чтобы "мяч" и "ball" работали одинаково */
+  function findItem(id) {
+    if (id === null || id === undefined) return null;
+    const q = String(id).trim().toLowerCase();
+    if (!q) return null;
+    for (let i = 0; i < world.length; i++) {
+      const it = world[i];
+      if (it.id === q) return it;
+      if (String(it.name).toLowerCase() === q) return it;
+      if (String(it.emoji) === q) return it;
+      if (q.indexOf(it.id) >= 0) return it;
+      if (q.indexOf(String(it.name).toLowerCase()) >= 0) return it;
+    }
+    return null;
+  }
+  window.findItem = findItem;
+
+  const IDS = 'cup, book, candle, plant, ball';
+
   function takeItem(id) {
     const it = findItem(id);
-    if (!it) return;
+    if (!it) { window.__actionMsg = 'НЕ НАЙДЕНО: «' + id + '». Доступные id: ' + IDS + '.'; return; }
+    if (body.hand === it.id) { window.__actionMsg = 'УЖЕ В РУКЕ: ' + it.emoji + ' ' + it.name + ' — он уже у тебя, брать снова не нужно.'; return; }
     const p = itemPos(it);
     const h = window.__hand || { x: W / 2, y: H / 2 };
     const d = Math.sqrt((p.x - h.x) * (p.x - h.x) + (p.y - h.y) * (p.y - h.y));
-    if (d > F.bh * 1.7) { window.__reachFail = it.name; return; }
-    window.__reachFail = null;
-    if (body.hand && body.hand !== id) releaseItem();
-    body.hand = id; it.place = 'hand'; it.seen = true;
+    if (d > F.bh * 1.7) { window.__actionMsg = 'СЛИШКОМ ДАЛЕКО: ' + it.emoji + ' ' + it.name + ' — подойди ближе (walk), потом возьми снова.'; return; }
+    if (body.hand && body.hand !== it.id) releaseItem();
+    body.hand = it.id; it.place = 'hand'; it.seen = true;
+    window.__actionMsg = 'ВЗЯЛ: ' + it.emoji + ' ' + it.name + ' — теперь он у тебя в руке.';
   }
   function releaseItem() {
     if (!body.hand) return;
@@ -162,17 +181,20 @@
     if (it) {
       const p = window.__hand || { x: W / 2, y: H / 2 };
       it.place = 'free'; it.x = p.x / W; it.y = p.y / H;
+      window.__actionMsg = 'ОТПУСТИЛ: ' + it.emoji + ' ' + it.name + ' — остался там, где рука.';
     }
     body.hand = null;
   }
   function putItem(o) {
     if (!o || !o.id) return;
     const it = findItem(o.id);
-    if (!it) return;
+    if (!it) { window.__actionMsg = 'НЕ НАЙДЕНО: «' + o.id + '». Доступные id: ' + IDS + '.'; return; }
+    const p = window.__hand || { x: W / 2, y: H / 2 };
     it.place = 'free';
-    if (typeof o.x === 'number') it.x = o.x;
-    if (typeof o.y === 'number') it.y = o.y;
-    if (body.hand === o.id) body.hand = null;
+    it.x = (typeof o.x === 'number') ? o.x : p.x / W;
+    it.y = (typeof o.y === 'number') ? o.y : p.y / H;
+    if (body.hand === it.id) body.hand = null;
+    window.__actionMsg = 'ПОЛОЖИЛ: ' + it.emoji + ' ' + it.name + ' — в точку (' + it.x.toFixed(2) + ', ' + it.y.toFixed(2) + ').';
   }
 
   const target = JSON.parse(JSON.stringify(body));
