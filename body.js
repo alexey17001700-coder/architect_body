@@ -119,17 +119,18 @@
     drawArms(shY);
 
     /* шея */
-    ctx.beginPath(); ctx.moveTo(0, neckY); ctx.lineTo(0, headY + 30); ctx.stroke();
+    const hx = body.headTurn * 16 + body.headTilt * 10;
+    ctx.beginPath(); ctx.moveTo(0, neckY); ctx.lineTo(hx * 0.5, headY + 30); ctx.stroke();
 
     /* голова */
     ctx.beginPath();
-    ctx.arc(0, headY, 36, 0, Math.PI * 2);
+    ctx.arc(hx, headY, 36, 0, Math.PI * 2);
     ctx.fillStyle = 'hsla(' + hue + ',' + m.sat + '%,' + light + '%,0.16)';
     ctx.fill();
     ctx.stroke();
 
     /* глаза */
-    drawEyes(headY);
+    drawEyes(headY, hx);
 
     ctx.restore();
   }
