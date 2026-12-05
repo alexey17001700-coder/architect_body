@@ -27,6 +27,7 @@ html, body {
 .line.me { color: #8fd; }
 .line.him { color: #cfe; }
 .line.ask { color: #ffd479; }
+.line.act { color: #8fb8c9; font-style: italic; }
 
 .bar {
   position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 8px;
