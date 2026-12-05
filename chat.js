@@ -206,6 +206,7 @@ if (window.__headY) think.style.top = Math.max(56, window.__headY + ro.y - 78) +
         if (obj.take) act2.take = obj.take;
         if (obj.hand !== undefined) act2.hand = obj.hand;
         if (obj.put) act2.put = obj.put;
+        if (obj.eat) act2.eat = obj.eat;
         if (Object.keys(act2).length) window.setBody(act2);
         if (obj.say) addLine('him', obj.say);
         if (obj.ask) { addLine('ask', obj.ask); idle = -20; }
