@@ -134,19 +134,38 @@
     ctx.restore();
   }
 
+  /* рука из углов: 0° = вниз, 90° = в сторону, 180° = вверх */
+  function armFromAngles(side, shY, a) {
+    const upper = 72, fore = 66;
+    const th1 = (a[0] || 0) * Math.PI / 180;
+    const th2 = th1 + (a[1] || 0) * Math.PI / 180;
+    const x0 = side * 46, y0 = shY;
+    const x1 = x0 + side * Math.sin(th1) * upper;
+    const y1 = y0 + Math.cos(th1) * upper;
+    const x2 = x1 + side * Math.sin(th2) * fore;
+    const y2 = y1 + Math.cos(th2) * fore;
+    return [[x0, y0], [x1, y1], [x2, y2]];
+  }
+
   function drawArms(shY) {
     const a = body.arms;
     const bend = Math.sin(t * 1.6) * 6;
-    let l = [[-46, shY], [-70, shY + 70], [-72, shY + 140]];
-    let r = [[46, shY], [70, shY + 70], [72, shY + 140]];
-    if (a === 'up') {
-      l = [[-46, shY], [-78, shY - 40], [-84, shY - 110]];
-      r = [[46, shY], [78, shY - 40], [84, shY - 110]];
-    } else if (a === 'cross') {
-      l = [[-46, shY], [-40, shY + 70], [30, shY + 60]];
-      r = [[46, shY], [40, shY + 70], [-30, shY + 60]];
-    } else if (a === 'wave') {
-      r = [[46, shY], [78, shY - 30], [70 + bend, shY - 110]];
+    let l, r;
+    if (Array.isArray(body.armL) && Array.isArray(body.armR)) {
+      l = armFromAngles(-1, shY, body.armL);
+      r = armFromAngles(1, shY, body.armR);
+    } else {
+      l = [[-46, shY], [-70, shY + 70], [-72, shY + 140]];
+      r = [[46, shY], [70, shY + 70], [72, shY + 140]];
+      if (a === 'up') {
+        l = [[-46, shY], [-78, shY - 40], [-84, shY - 110]];
+        r = [[46, shY], [78, shY - 40], [84, shY - 110]];
+      } else if (a === 'cross') {
+        l = [[-46, shY], [-40, shY + 70], [30, shY + 60]];
+        r = [[46, shY], [40, shY + 70], [-30, shY + 60]];
+      } else if (a === 'wave') {
+        r = [[46, shY], [78, shY - 30], [70 + bend, shY - 110]];
+      }
     }
     ctx.beginPath();
     ctx.moveTo(l[0][0], l[0][1]); ctx.lineTo(l[1][0], l[1][1]); ctx.lineTo(l[2][0], l[2][1]);
