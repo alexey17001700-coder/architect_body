@@ -144,6 +144,7 @@
         const obj = parse(raw);
         if (obj.think) showThink(obj.think);
         if (obj.body) window.setBody(obj.body);
+        if (obj.say) addLine('him', obj.say);
         if (obj.ask) { addLine('ask', obj.ask); idle = -20; }
         history.push({ role: 'assistant', content: raw }); save();
       }).catch(function () {});
