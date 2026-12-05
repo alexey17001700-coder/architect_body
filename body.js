@@ -200,22 +200,24 @@
     ctx.restore();
   }
 
-  /* предметы мира: бледные, пока не попали во взгляд; яркие — когда увидел */
+  /* предметы мира: невиденное — призрак; увиденное — помнит; то, на что смотрит — ярче всех */
   function drawWorld() {
     const cx = W / 2;
     const vis = visibleItems();
+    const foc = focusItem();
     world.forEach(function (it) {
       const px = cx + it.x * W * 0.9;
       const py = H * 0.46 + it.y * H * 0.8;
       const on = vis.indexOf(it) >= 0;
       if (on) it.seen = true;
-      const a = on ? 1 : (it.seen ? 0.45 : 0.10);
+      const isFocus = foc === it;
+      const a = isFocus ? 1 : (on ? 0.72 : (it.seen ? 0.30 : 0.08));
       ctx.save();
       ctx.globalAlpha = a;
-      ctx.font = (on ? 42 : 34) + 'px serif';
+      ctx.font = (isFocus ? 46 : (on ? 38 : 32)) + 'px serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (on ? 0.9 : 0.2) + ')';
-      ctx.shadowBlur = on ? 26 : 6;
+      ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus ? 1 : (on ? 0.6 : 0.15)) + ')';
+      ctx.shadowBlur = isFocus ? 34 : (on ? 16 : 5);
       ctx.fillText(it.emoji, px, py);
       ctx.restore();
     });
