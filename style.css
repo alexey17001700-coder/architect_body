@@ -29,6 +29,15 @@ html, body {
 .line.ask { color: #ffd479; }
 .line.act { color: #8fb8c9; font-style: italic; }
 
+/* показания тела — слева, ниже чата: смайлик + проценты */
+.vitals {
+  position: fixed; left: 8px; top: 46%; z-index: 5;
+  font-size: 12px; line-height: 1.7; pointer-events: none;
+  color: #9ff5d8; text-shadow: 0 0 10px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.9);
+}
+.vitals .v { white-space: nowrap; }
+.vitals .v b { font-weight: 600; color: #eafff6; }
+
 .bar {
   position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 8px;
   padding: 12px; background: linear-gradient(transparent, rgba(3, 6, 10, .95) 40%);
