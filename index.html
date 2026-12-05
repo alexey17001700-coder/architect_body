@@ -25,7 +25,18 @@
   <button id="savekey" class="go">сохранить</button>
 </div>
 
-<script src="body.js?v=16"></script>
-<script src="chat.js?v=16"></script>
+<script>
+/* диагностика: любая ошибка видна на экране, а не в консоли */
+window.onerror = function (m, s, l, c) {
+  var e = document.getElementById('err');
+  if (e) { e.style.display = 'block'; e.textContent = 'ОШИБКА: ' + m + '  @ ' + (s || '') + ':' + l + ':' + c; }
+};
+window.addEventListener('unhandledrejection', function (ev) {
+  var e = document.getElementById('err');
+  if (e) { e.style.display = 'block'; e.textContent = 'ОШИБКА (promise): ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason); }
+});
+</script>
+<script src="body.js?v=17"></script>
+<script src="chat.js?v=17"></script>
 </body>
 </html>
