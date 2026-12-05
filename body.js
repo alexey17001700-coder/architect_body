@@ -1170,7 +1170,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       if (on) it.seen = true;
       const inHand = it.place === 'hand';
       const isFocus = foc === it;
-      const a = inHand ? 1 : (isFocus ? 1 : (on ? 1 : (it.seen ? 0.72 : 0.5)));
+      const a = 1;   /* предметы видны всегда; в фокусе — яркий контур */
       ctx.save();
       ctx.globalAlpha = a;
       /* тень под предметом — он лежит на поверхности, а не висит в воздухе */
