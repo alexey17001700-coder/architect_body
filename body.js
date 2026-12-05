@@ -58,6 +58,8 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     if (it.place === 'table') return { x: it.x * W, y: F.tableTop - F.bh * 0.10 };
     if (it.place === 'floor') return { x: it.x * W, y: F.floorY - F.bh * 0.08 };
     if (it.place === 'wall')  return { x: it.x * W, y: it.y * H };
+    /* 'free' — предмет в полёте/падении: позиция физическая (пиксели), не привязана к поверхности */
+    if (it.place === 'free') return { x: (it.px !== undefined ? it.px : it.x * W), y: (it.py !== undefined ? it.py : it.y * H) };
     return { x: it.x * W, y: it.y * H };
   }
   window.itemPos = itemPos;
