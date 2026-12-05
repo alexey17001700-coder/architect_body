@@ -8,9 +8,10 @@ html, body {
 
 .think {
   position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-  max-width: 88%; padding: 10px 14px; border-radius: 14px;
-  background: rgba(0, 20, 26, .72); border: 1px solid rgba(0, 255, 180, .25);
+  max-width: 88%; padding: 4px 10px;
+  background: transparent; border: none;
   color: #9ff5d8; font-size: 13px; line-height: 1.4; text-align: center;
+  text-shadow: 0 0 8px rgba(0,0,0,.95), 0 0 4px rgba(0,0,0,.9);
   opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 5;
 }
 .think.show { opacity: 1; }
