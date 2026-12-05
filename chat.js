@@ -229,6 +229,25 @@
     busy = false;
   }
 
+  /* панель заметок в книге — открывается тапом по книге */
+  function esc(s) { return String(s).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }); }
+  window.onBookTap = function (notes) {
+    const box = document.getElementById('book');
+    if (!box) return;
+    if (box.style.display === 'block') { box.style.display = 'none'; return; }
+    let html = '<h3>📚 Заметки в книге</h3>';
+    if (!notes || !notes.length) html += '<p class="empty">Пока пусто — он ничего не записал.</p>';
+    else notes.forEach(function (n, i) {
+      const d = new Date(n.at);
+      const hh = (d.getHours() < 10 ? '0' : '') + d.getHours();
+      const mm = (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+      html += '<p><span class="n">' + (i + 1) + '.</span> ' + esc(n.t) + ' <span class="t">' + hh + ':' + mm + '</span></p>';
+    });
+    html += '<p class="hint">тап по книге — закрыть</p>';
+    box.innerHTML = html;
+    box.style.display = 'block';
+  };
+
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && input.value.trim()) { const v = input.value.trim(); input.value = ''; send(v); }
   });
