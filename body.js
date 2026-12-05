@@ -442,10 +442,25 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
 
-    /* окно — за ним пока темнота */
+    /* окно — за ним небо по реальному времени Саратова: ночь темна, день светел */
     const w = F.window;
-    ctx.fillStyle = '#000';
+    const tw = window.saratovTime ? window.saratovTime() : { h: 12, word: 'день' };
+    const sky = tw.word === 'ночь' ? ['#02040a', '#060a18']
+      : tw.word === 'утро' ? ['#1a2a4a', '#3a4a6a']
+      : tw.word === 'день' ? ['#2a4a7a', '#6a9ac8']
+      : ['#2a1a3a', '#5a3a5a'];
+    const gr = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]);
+    ctx.fillStyle = gr;
     ctx.fillRect(w.x, w.y, w.w, w.h);
+    /* луна ночью, солнце днём */
+    if (tw.word === 'ночь') {
+      ctx.beginPath(); ctx.arc(w.x + w.w * 0.68, w.y + w.h * 0.28, Math.min(w.w, w.h) * 0.10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220,230,255,0.75)'; ctx.fill();
+    } else if (tw.word === 'день') {
+      ctx.beginPath(); ctx.arc(w.x + w.w * 0.68, w.y + w.h * 0.26, Math.min(w.w, w.h) * 0.09, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,240,180,0.85)'; ctx.fill();
+    }
     ctx.strokeStyle = 'rgba(140,210,255,0.35)';
     ctx.lineWidth = 3;
     ctx.strokeRect(w.x, w.y, w.w, w.h);
