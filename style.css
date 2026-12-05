@@ -8,8 +8,8 @@ html, body {
 
 /* мысли — над головой, на заднем плане: тихие, полупрозрачные */
 .think {
-  position: fixed; top: 42%; left: 50%; transform: translateX(-50%);
-  max-width: 86%; padding: 2px 8px;
+  position: fixed; top: 42%; right: 8px; left: auto; transform: none;
+  max-width: 44%; padding: 2px 8px;
   background: transparent; border: none;
   color: #9ff5d8; font-size: 12px; line-height: 1.4; text-align: center;
   text-shadow: 0 0 10px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.9);
