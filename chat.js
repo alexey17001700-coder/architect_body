@@ -94,7 +94,7 @@
       return parts.join('\n');
     }
     if (vis.length) {
-      parts.push('[ТЫ ВИДИШЬ СЕЙЧАС: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' (' + dw(i) + ')'; }).join(', ') + ']');
+      parts.push('[ТЫ ВИДИШЬ СЕЙЧАС: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' (' + dw(i) + ', ' + (window.dirTo ? window.dirTo(i) : '') + ')'; }).join(', ') + ']');
       if (foc) parts.push('[ТЫ СМОТРИШЬ ПРЯМО НА: ' + foc.emoji + ' ' + foc.name + ']');
     } else {
       parts.push('[ПЕРЕД ТОБОЙ ПУСТО: с этой стороны ничего не видно.]');
