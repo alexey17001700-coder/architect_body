@@ -399,6 +399,18 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     };
   };
 
+  /* состояние сна наружу: глаза, спит ли, сколько копит сонливость */
+  window.sleepState = function () {
+    return {
+      eyes: (body.eyes || 0) > 0.5 ? 'закрыты' : 'открыты',
+      eyesClosed: (body.eyes || 0) > 0.5,
+      asleep: !!vitals.asleep,
+      drowsy: Math.round(vitals.drowsy || 0),
+      slept: Math.round(vitals.slept || 0),
+      wake: vitals.wake || null
+    };
+  };
+
   function loop() {
     t += 0.016;
     if (window.vitalsTick) window.vitalsTick();
