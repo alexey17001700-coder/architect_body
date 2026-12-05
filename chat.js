@@ -248,7 +248,6 @@
         if (Object.keys(act2).length) window.setBody(act2);
         if (obj.say) addLine('him', obj.say);
         if (obj.ask) { addLine('ask', obj.ask); idle = -20; }
-        if (window.__actionMsg) { addLine('act', window.__actionMsg); window.__actionMsg = null; }
         history.push({ role: 'assistant', content: raw }); save();
       }).catch(function () {});
     }
