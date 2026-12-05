@@ -352,6 +352,19 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   }
   window.addEventListener('resize', resize);
 
+  /* тап по книге — показать Илье всё, что в ней написано */
+  cv.addEventListener('click', function (ev) {
+    const bk = findItem('book');
+    if (!bk) return;
+    const p = itemPos(bk);
+    const r = cv.getBoundingClientRect();
+    const sx = p.x + OX, sy = p.y + OY;
+    const dx = (ev.clientX - r.left) - sx, dy = (ev.clientY - r.top) - sy;
+    if (dx * dx + dy * dy < 48 * 48) {
+      if (typeof window.onBookTap === 'function') window.onBookTap(window.bookNotes());
+    }
+  });
+
   const MOOD = {
     calm:    { sat: 70, light: 58 },
     curious: { sat: 90, light: 62 },
