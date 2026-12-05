@@ -174,8 +174,10 @@
       const avail = window.innerHeight - (ro.y + ro.h) - 92;
       think.style.maxHeight = Math.max(54, avail) + 'px';
     }
+    /* перемотка: если ты листаешь вверх — не дёргаем вниз */
+    const atBottom = think.scrollHeight - think.scrollTop - think.clientHeight < 24;
     thinkLines.push(text);
-    while (thinkLines.length > 10) thinkLines.shift();
+    while (thinkLines.length > 30) thinkLines.shift();
     think.innerHTML = '';
     thinkLines.forEach(function (t) {
       const d = document.createElement('div');
@@ -183,7 +185,7 @@
       d.textContent = '💭 ' + t;
       think.appendChild(d);
     });
-    think.scrollTop = think.scrollHeight;
+    if (atBottom) think.scrollTop = think.scrollHeight;
   }
 
   function apply(obj) {
