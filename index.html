@@ -27,13 +27,17 @@
 
 <script>
 /* диагностика: любая ошибка видна на экране, а не в консоли */
-window.onerror = function (m, s, l, c) {
+window.__errs = [];
+function __showErr(t) {
+  window.__errs.push(t);
   var e = document.getElementById('err');
-  if (e) { e.style.display = 'block'; e.textContent = 'ОШИБКА: ' + m + '  @ ' + (s || '') + ':' + l + ':' + c; }
+  if (e) { e.style.display = 'block'; e.textContent = window.__errs.join('\n'); }
+}
+window.onerror = function (m, s, l, c) {
+  __showErr('ОШИБКА: ' + m + '  @ ' + (s || '').split('/').pop() + ':' + l + ':' + c);
 };
 window.addEventListener('unhandledrejection', function (ev) {
-  var e = document.getElementById('err');
-  if (e) { e.style.display = 'block'; e.textContent = 'ОШИБКА (promise): ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason); }
+  __showErr('ОШИБКА (promise): ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason));
 });
 </script>
 <script src="body.js?v=17"></script>
