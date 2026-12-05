@@ -590,19 +590,43 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       : tw.word === 'утро' ? ['#1a2a4a', '#3a4a6a']
       : tw.word === 'день' ? ['#2a4a7a', '#6a9ac8']
       : ['#2a1a3a', '#5a3a5a'];
+
+    /* откосы — окно утоплено в стене, по краям видно глубину проёма */
+    const rv = F.reveal;
+    ctx.fillStyle = 'rgba(90,140,190,0.16)';
+    ctx.fillRect(w.x - rv, w.y - rv, w.w + rv * 2, w.h + rv * 2);
+    ctx.strokeStyle = 'rgba(120,180,230,0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(w.x - rv, w.y - rv, w.w + rv * 2, w.h + rv * 2);
+
+    /* небо в проёме */
     const gr = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
     gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]);
     ctx.fillStyle = gr;
     ctx.fillRect(w.x, w.y, w.w, w.h);
     /* погода за окном — настоящая, Саратов */
     drawWeather(w, tw);
-    ctx.strokeStyle = 'rgba(140,210,255,0.35)';
-    ctx.lineWidth = 3;
+
+    /* рама окна — переплёт */
+    ctx.strokeStyle = 'rgba(160,215,255,0.55)';
+    ctx.lineWidth = 4;
     ctx.strokeRect(w.x, w.y, w.w, w.h);
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(w.x + w.w / 2, w.y); ctx.lineTo(w.x + w.w / 2, w.y + w.h);
     ctx.moveTo(w.x, w.y + w.h / 2); ctx.lineTo(w.x + w.w, w.y + w.h / 2);
     ctx.stroke();
+
+    /* подоконник — доска, выступает за проём */
+    const sl = F.sill;
+    ctx.fillStyle = 'rgba(140,200,255,0.20)';
+    ctx.fillRect(sl.x, sl.y, sl.w, sl.h);
+    ctx.strokeStyle = 'rgba(160,215,255,0.45)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sl.x, sl.y, sl.w, sl.h);
+
+    /* цветок на подоконнике */
+    drawFlower(sl.x + sl.w * 0.72, sl.y);
 
     /* зеркало на стене */
     const mi = F.mirror;
