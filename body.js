@@ -33,6 +33,27 @@
     heartbeat: 0.5     // 0..1
   };
   window.bodyState = body;
+
+  /* === МИР: предметы вокруг. Он их НЕ знает, пока не увидит. === */
+  const world = [
+    { id: 'cup',    name: 'чашка',    emoji: '☕', x:  0.00, y:  0.16, hue:  30, seen: false },
+    { id: 'book',   name: 'книга',    emoji: '📚', x:  0.16, y: -0.10, hue: 200, seen: false },
+    { id: 'candle', name: 'свеча',    emoji: '🕯️', x: -0.40, y: -0.14, hue:  45, seen: false },
+    { id: 'plant',  name: 'растение', emoji: '🌱', x:  0.42, y: -0.20, hue: 120, seen: false },
+    { id: 'chair',  name: 'стул',     emoji: '🪑', x: -0.30, y:  0.30, hue:  25, seen: false },
+    { id: 'mirror', name: 'зеркало',  emoji: '🪞', x:  0.04, y: -0.40, hue: 190, seen: false }
+  ];
+  window.worldItems = world;
+  const FOV = 45; /* половина поля зрения, в градусах */
+  function visibleItems() {
+    const gx = body.lookX * 90, gy = body.lookY * 90;
+    return world.filter(function (it) {
+      const ix = it.x * 180, iy = it.y * 180;
+      return Math.abs(gx - ix) < FOV && Math.abs(gy - iy) < FOV;
+    });
+  }
+  window.visibleItems = visibleItems;
+
   const target = JSON.parse(JSON.stringify(body));
   window.setBody = function (patch) {
     if (!patch) return;
