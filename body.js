@@ -69,7 +69,7 @@
   };
 
   let t = 0;
-  function loop() { t += 0.016; draw(); requestAnimationFrame(loop); }
+  function loop() { t += 0.016; ease(); draw(); requestAnimationFrame(loop); }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
