@@ -37,7 +37,7 @@
 
   /* === ХАРАКТЕРИСТИКИ: здоровье, сытость, бодрость ===
      Меняются от РЕАЛЬНОГО времени (не от кадров) и пополняются действиями. */
-  const vitals = { food: 0.85, rest: 0.85, hp: 1, last: Date.now(), lying: 0 };
+  const vitals = { food: 0.85, rest: 0.85, hp: 1, last: Date.now(), lying: 0, drowsy: 0, asleep: false, slept: 0, wake: null };
   window.vitals = vitals;
 
   /* === ПРЕДМЕТЫ: лежат там, где им положено по назначению === */
