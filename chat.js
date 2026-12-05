@@ -81,7 +81,7 @@
     history.push({ role: 'user', content: text });
     think.textContent = '💭 думаю…'; think.classList.add('show');
     try {
-      const raw = await ask(text);
+      const raw = await ask(text, worldLine());
       const obj = parse(raw);
       history.push({ role: 'assistant', content: raw }); save();
       apply(obj);
