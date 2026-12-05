@@ -121,6 +121,7 @@
         const obj = parse(raw);
         if (obj.think) { think.textContent = '💭 ' + obj.think; think.classList.add('show'); }
         if (obj.body) window.setBody(obj.body);
+        if (obj.ask) { say.textContent = obj.ask; say.classList.add('show'); addLine('ask', obj.ask); idle = -20; }
         history.push({ role: 'assistant', content: raw }); save();
       }).catch(function () {});
     }
