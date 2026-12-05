@@ -79,12 +79,12 @@
     ctx.translate(cx, baseY);
     ctx.scale(scale * pulse, scale * pulse);
 
-    /* поза */
-    let lean = 0, drop = 0;
-    if (body.pose === 'lean') lean = 0.14;
-    if (body.pose === 'walk') lean = 0.06;
-    if (body.pose === 'sit') drop = 70;
-    ctx.translate(0, drop);
+    /* поза — теперь плавно: пресет + непрерывные значения */
+    const poseLean = body.pose === 'lean' ? 0.14 : (body.pose === 'walk' ? 0.06 : 0);
+    const lean = poseLean + body.lean * 0.22;
+    const drop = body.pose === 'sit' ? 70 : body.crouch * 70;
+    const swayX = Math.sin(t * 0.7) * body.sway * 6;
+    ctx.translate(swayX, drop);
     ctx.rotate(lean);
 
     const light = 52 + body.energy * 22;
