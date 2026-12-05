@@ -47,7 +47,16 @@
     F.tableTop = floorY - bh * 0.55;
     F.tableX = W * 0.52; F.tableW = bh * 1.25;
     F.chairX = W * 0.40; F.chairSeat = floorY - bh * 0.42;
-    F.window = { x: W * 0.30, y: H * 0.12, w: W * 0.20, h: H * 0.24 };
+    /* окно — на реалистичной высоте: подоконник ~0.85 м от пола, окно ~1.4 м высотой.
+       Считаем от высоты стены (пол = floorY, потолок = 0). */
+    const wallH = floorY;
+    const winW = W * 0.30;
+    const winH = wallH * 0.40;
+    const sillAbove = wallH * 0.30;          /* подоконник — 30% высоты стены от пола */
+    const winBottom = floorY - sillAbove;
+    F.window = { x: W * 0.26, y: winBottom - winH, w: winW, h: winH };
+    F.sill = { x: F.window.x - winW * 0.06, y: winBottom, w: winW * 1.12, h: Math.max(6, wallH * 0.018) };
+    F.reveal = Math.max(6, wallH * 0.02);    /* глубина откоса — окно утоплено в стене */
     F.mirror = { x: W * 0.08, y: H * 0.20, w: W * 0.12, h: H * 0.16 };
 /* часы на стене — справа от окна, свободное место */
 F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
