@@ -112,8 +112,15 @@
 
   function apply(obj) {
     if (obj.body) window.setBody(obj.body);
+    /* действие может прийти и в корне JSON, не только внутри body */
+    const act = {};
+    if (obj.take) act.take = obj.take;
+    if (obj.hand !== undefined) act.hand = obj.hand;
+    if (obj.put) act.put = obj.put;
+    if (Object.keys(act).length) window.setBody(act);
     if (obj.think) showThink(obj.think);
     if (obj.say) addLine('him', obj.say);
+    if (window.__actionMsg) { addLine('act', window.__actionMsg); window.__actionMsg = null; }
   }
 
   let busy = false;
