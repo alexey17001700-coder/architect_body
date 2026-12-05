@@ -266,8 +266,20 @@
     /* взгляд никогда не замирает: он сам бродит, пока Архитектор не направит его */
     wanderX = Math.sin(t * 0.17) * 0.30 + Math.sin(t * 0.29 + 1.1) * 0.16;
     wanderY = Math.sin(t * 0.13 + 0.7) * 0.20 + Math.sin(t * 0.23 + 2.1) * 0.10;
+    /* ФИЗИКА: сильный наклон роняет тело. Упал — лежишь, пока не встанешь. */
+    const tilt = body.lean + body.crouch * 0.5;
+    if (tilt > 0.72 && body.fall < 1) {
+      target.fall = Math.min(1, target.fall + 0.012);
+      if (target.fall > 0.35 && !window.__fallMsg) {
+        window.__fallMsg = true;
+        window.__actionMsg = 'ТЫ УПАЛ: наклонился слишком сильно и потерял равновесие. Теперь ты лежишь. Чтобы встать — поставь lean:0, crouch:0, fall:0.';
+      }
+    } else if (tilt < 0.35 && body.fall > 0) {
+      target.fall = Math.max(0, target.fall - 0.02);
+      if (target.fall < 0.05) window.__fallMsg = false;
+    }
     /* ходьба: меняем цель положения, тело плавно догоняет */
-    if (Math.abs(body.walk) > 0.02) {
+    if (Math.abs(body.walk) > 0.02 && body.fall < 0.4) {
       target.x = Math.max(0.06, Math.min(0.94, target.x + body.walk * 0.004));
       facing = body.walk > 0 ? 1 : -1;   /* тело поворачивается туда, куда идёт */
     }
