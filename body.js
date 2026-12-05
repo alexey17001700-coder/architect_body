@@ -1132,12 +1132,24 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   function drawEyes(headY, hx, gz) {
     const dx = gz.x * 10;
     const dy = gz.y * 8;
+    const closed = (body.eyes || 0) > 0.5;
     ctx.fillStyle = 'hsl(' + body.hue + ',95%,88%)';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = closed ? 4 : 10;
     [-13, 13].forEach(function (ex) {
-      ctx.beginPath();
-      ctx.arc(hx + ex + dx, headY - 4 + dy, 5, 0, Math.PI * 2);
-      ctx.fill();
+      if (closed) {
+        /* глаза закрыты — рисуем веки: тонкая линия вместо зрачка */
+        ctx.beginPath();
+        ctx.moveTo(hx + ex - 6, headY - 4);
+        ctx.lineTo(hx + ex + 6, headY - 4);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'hsl(' + body.hue + ',70%,60%)';
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      } else {
+        ctx.beginPath();
+        ctx.arc(hx + ex + dx, headY - 4 + dy, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     });
   }
 
