@@ -267,6 +267,22 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   }
   window.eatItem = eatItem;
 
+  /* === ЗАМЕТКИ В КНИГЕ: он пишет сам, Илья читает по тапу === */
+  function writeNote(text) {
+    if (!text) { window.__actionMsg = 'НЕЧЕГО ЗАПИСАТЬ: текст заметки пуст.'; return; }
+    const bk = findItem('book');
+    if (!bk) { window.__actionMsg = 'КНИГИ НЕТ в комнате — писать некуда.'; return; }
+    if (body.hand !== 'book') { window.__actionMsg = 'СНАЧАЛА ВОЗЬМИ КНИГУ: заметки пишутся в неё, а она не у тебя в руке. Возьми (take:"book"), потом пиши (note:"текст").'; return; }
+    if (!bk.notes) bk.notes = [];
+    bk.notes.push({ t: String(text), at: Date.now() });
+    window.__actionMsg = 'ЗАПИСАЛ В КНИГУ: «' + text + '». Теперь в книге ' + bk.notes.length + ' заметок. Они сохранятся — Илья может открыть книгу и прочитать.';
+  }
+  window.writeNote = writeNote;
+  window.bookNotes = function () {
+    const bk = findItem('book');
+    return (bk && bk.notes) ? bk.notes : [];
+  };
+
   function releaseItem() {
     if (!body.hand) return;
     const it = findItem(body.hand);
