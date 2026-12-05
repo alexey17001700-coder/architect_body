@@ -46,16 +46,18 @@
     const foc = window.focusItem ? window.focusItem() : null;
     const seen = window.seenItems ? window.seenItems() : [];
     const st = window.bodyState || {};
+    const dw = window.distWord || function () { return ''; };
     const parts = [];
     if (vis.length) {
-      parts.push('[ТЫ ВИДИШЬ СЕЙЧАС (всё с той стороны, куда смотришь): ' + vis.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']');
-      if (foc) parts.push('[ТЫ СМОТРИШЬ КОНКРЕТНО НА: ' + foc.emoji + ' ' + foc.name + ']');
+      parts.push('[ТЫ ВИДИШЬ СЕЙЧАС: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' (' + dw(i) + ')'; }).join(', ') + ']');
+      if (foc) parts.push('[ТЫ СМОТРИШЬ ПРЯМО НА: ' + foc.emoji + ' ' + foc.name + ']');
     } else {
-      parts.push('[ТЫ СМОТРИШЬ В ПУСТОТУ: с этой стороны сейчас ничего нет.]');
+      parts.push('[ПЕРЕД ТОБОЙ ПУСТО: с этой стороны ничего не видно.]');
     }
     if (seen.length) {
       parts.push('[ТЫ ПОМНИШЬ, ЧТО ВИДЕЛ: ' + seen.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']');
     }
+    parts.push('[ТЫ ПОВЁРНУТ ' + (window.getFacing && window.getFacing() < 0 ? 'ВЛЕВО' : 'ВПРАВО') + ': то, что позади, ты не видишь]');
     if (st.hand) parts.push('[В ТВОЕЙ РУКЕ: ' + st.hand + ']');
     parts.push('[ТЫ: ' + (st.sit > 0.5 ? 'сидишь' : 'стоишь') + ', ' + (st.x < 0.35 ? 'слева в комнате' : st.x > 0.65 ? 'справа в комнате' : 'по центру комнаты') + ']');
     if (window.__reachFail) { parts.push('[СЛИШКОМ ДАЛЕКО: ' + window.__reachFail + ' — подойди ближе, чтобы взять]'); window.__reachFail = null; }
