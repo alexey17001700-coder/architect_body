@@ -19,6 +19,7 @@
     armL: null, armR: null,
     lookX: 0, lookY: 0, headTurn: 0, headTilt: 0,
     hand: null,   /* id предмета в руке */
+    fall: 0,      /* 0..1 — упал: сильный наклон роняет тело */
     breath: 0.5, glow: 0.5, hue: 160, energy: 0.5, heartbeat: 0.5
   };
   window.bodyState = body;
