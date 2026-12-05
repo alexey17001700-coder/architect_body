@@ -509,6 +509,24 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     }
   }
 
+  /* время наружу — чтобы он ЗНАЛ, который час (как в реальном мире) */
+  window.saratovTime = function () {
+    try {
+      const f = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Saratov',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      });
+      const p = {};
+      f.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      const h = +p.hour;
+      return { h: h, m: +p.minute, word: (h < 6 ? 'ночь' : h < 12 ? 'утро' : h < 18 ? 'день' : 'вечер') };
+    } catch (e) {
+      const d = new Date(Date.now() + 4 * 3600 * 1000);
+      const h = d.getUTCHours();
+      return { h: h, m: d.getUTCMinutes(), word: (h < 6 ? 'ночь' : h < 12 ? 'утро' : h < 18 ? 'день' : 'вечер') };
+    }
+  };
+
   function drawClock() {
     const c = F.clock;
     if (!c) return;
