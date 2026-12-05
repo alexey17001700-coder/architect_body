@@ -411,9 +411,30 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     };
   };
 
+  /* показания тела на экране слева: смайлик + проценты */
+  let vEl = null, vLast = 0;
+  window.showVitals = function () {
+    const now = Date.now();
+    if (now - vLast < 400) return;
+    vLast = now;
+    if (!vEl) vEl = document.getElementById('vitals');
+    if (!vEl) return;
+    const p = function (v) { return Math.round(v * 100); };
+    const face = function (v, low, mid) { return v < low ? '😖' : v < mid ? '😐' : v < 0.75 ? '🙂' : '😊'; };
+    const eye = (body.eyes || 0) > 0.5 ? '😑 глаза закрыты' : '👁 глаза открыты';
+    const sl = vitals.asleep ? '💤 спит' : (vitals.drowsy > 0 ? '😪 засыпает ' + Math.round(vitals.drowsy) + 'с' : '🙌 не спит');
+    vEl.innerHTML =
+      '<div class="v">' + face(vitals.hp, 0.25, 0.5) + ' здоровье <b>' + p(vitals.hp) + '%</b></div>' +
+      '<div class="v">' + face(vitals.food, 0.15, 0.4) + ' сытость <b>' + p(vitals.food) + '%</b></div>' +
+      '<div class="v">' + face(vitals.rest, 0.12, 0.4) + ' бодрость <b>' + p(vitals.rest) + '%</b></div>' +
+      '<div class="v">' + eye + '</div>' +
+      '<div class="v">' + sl + '</div>';
+  };
+
   function loop() {
     t += 0.016;
     if (window.vitalsTick) window.vitalsTick();
+    if (window.showVitals) window.showVitals();
     /* если размер ещё не посчитан (canvas 0×0) — пересчитать, иначе тело схлопнется в точку */
     if (W < 2 || H < 2) {
       resize();
