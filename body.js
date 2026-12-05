@@ -36,23 +36,50 @@
 
   /* === МИР: предметы вокруг. Он их НЕ знает, пока не увидит. === */
   const world = [
-    { id: 'cup',    name: 'чашка',    emoji: '☕', x:  0.00, y:  0.16, hue:  30, seen: false },
-    { id: 'book',   name: 'книга',    emoji: '📚', x:  0.16, y: -0.10, hue: 200, seen: false },
-    { id: 'candle', name: 'свеча',    emoji: '🕯️', x: -0.40, y: -0.14, hue:  45, seen: false },
-    { id: 'plant',  name: 'растение', emoji: '🌱', x:  0.42, y: -0.20, hue: 120, seen: false },
-    { id: 'chair',  name: 'стул',     emoji: '🪑', x: -0.30, y:  0.30, hue:  25, seen: false },
-    { id: 'mirror', name: 'зеркало',  emoji: '🪞', x:  0.04, y: -0.40, hue: 190, seen: false }
+    { id: 'cup',    name: 'чашка',    emoji: '☕', x:  0.00, y:  0.16, hue:  30, seen: false, bias: Math.random() * 18 },
+    { id: 'book',   name: 'книга',    emoji: '📚', x:  0.16, y: -0.10, hue: 200, seen: false, bias: Math.random() * 18 },
+    { id: 'candle', name: 'свеча',    emoji: '🕯️', x: -0.40, y: -0.14, hue:  45, seen: false, bias: Math.random() * 18 },
+    { id: 'plant',  name: 'растение', emoji: '🌱', x:  0.42, y: -0.20, hue: 120, seen: false, bias: Math.random() * 18 },
+    { id: 'chair',  name: 'стул',     emoji: '🪑', x: -0.30, y:  0.30, hue:  25, seen: false, bias: Math.random() * 18 },
+    { id: 'mirror', name: 'зеркало',  emoji: '🪞', x:  0.04, y: -0.40, hue: 190, seen: false, bias: Math.random() * 18 }
   ];
   window.worldItems = world;
-  const FOV = 45; /* половина поля зрения, в градусах */
+  const FOV_HALF = 75; /* половина угла зрения, в градусах */
+  /* куда направлен взгляд: вектор. Прямо (lookX~0, lookY~0) — взгляд уходит вперёд. */
+  function gazeDir() {
+    const gx = body.lookX, gy = body.lookY;
+    const len = Math.sqrt(gx * gx + gy * gy);
+    if (len < 0.15) return { x: 0, y: -1 };
+    return { x: gx / len, y: gy / len };
+  }
+  /* угол между взглядом и предметом, в градусах */
+  function itemAngle(it, g) {
+    const len = Math.sqrt(it.x * it.x + it.y * it.y) || 1;
+    const cos = Math.max(-1, Math.min(1, (it.x / len) * g.x + (it.y / len) * g.y));
+    return Math.acos(cos) * 180 / Math.PI;
+  }
+  /* всё, что с той стороны, куда направлен взгляд — не по одному предмету */
   function visibleItems() {
-    const gx = body.lookX * 90, gy = body.lookY * 90;
-    return world.filter(function (it) {
-      const ix = it.x * 180, iy = it.y * 180;
-      return Math.abs(gx - ix) < FOV && Math.abs(gy - iy) < FOV;
-    });
+    const g = gazeDir();
+    return world.filter(function (it) { return itemAngle(it, g) < FOV_HALF; });
   }
   window.visibleItems = visibleItems;
+  /* на что смотрит конкретно: ближайшее к взгляду, с лёгким пристрастием */
+  function focusItem() {
+    const g = gazeDir();
+    const vis = visibleItems();
+    if (!vis.length) return null;
+    let best = null, bestA = 999;
+    vis.forEach(function (it) {
+      const a = itemAngle(it, g) - (it.bias || 0);
+      if (a < bestA) { bestA = a; best = it; }
+    });
+    return best;
+  }
+  window.focusItem = focusItem;
+  /* память: всё, что он когда-либо видел */
+  function seenItems() { return world.filter(function (it) { return it.seen; }); }
+  window.seenItems = seenItems;
 
   const target = JSON.parse(JSON.stringify(body));
   window.setBody = function (patch) {
