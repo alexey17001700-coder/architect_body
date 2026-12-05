@@ -184,7 +184,10 @@
     drawArms(shY);
 
     /* шея */
-    const hx = body.headTurn * 16 + body.headTilt * 10;
+    /* автономный дрейф: голова живёт сама, тело никогда не замирает */
+    const driftTurn = Math.sin(t * 0.23) * 4 + Math.sin(t * 0.41) * 2;
+    const driftTilt = Math.sin(t * 0.31 + 1.3) * 3;
+    const hx = body.headTurn * 16 + body.headTilt * 10 + driftTurn + driftTilt;
     ctx.beginPath(); ctx.moveTo(0, neckY); ctx.lineTo(hx * 0.5, headY + 30); ctx.stroke();
 
     /* голова */
