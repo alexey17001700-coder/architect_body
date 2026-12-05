@@ -51,6 +51,29 @@
   ];
   window.worldItems = world;
 
+  /* === КНИГА НЕ ПУСТЕЕТ: заметки живут в localStorage, не сгорают при обновлении === */
+  const BOOK_KEY = 'architect_book_notes_v1';
+  function bookObj() { for (let i = 0; i < world.length; i++) if (world[i].id === 'book') return world[i]; return null; }
+  function loadBook() {
+    try {
+      const raw = localStorage.getItem(BOOK_KEY);
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return;
+      const bk = bookObj();
+      if (bk) bk.notes = arr;
+    } catch (e) { /* localStorage недоступен — книга начнётся пустой, но не сломается */ }
+  }
+  function saveBook() {
+    try {
+      const bk = bookObj();
+      if (bk) localStorage.setItem(BOOK_KEY, JSON.stringify(bk.notes || []));
+    } catch (e) {}
+  }
+  window.bookSave = saveBook;
+  window.bookLoad = loadBook;
+  loadBook();
+
   /* === мебель: экранные позиции, считаются каждый кадр === */
   let F = {};
   let curScale = 1;
