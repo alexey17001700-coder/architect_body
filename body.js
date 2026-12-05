@@ -1,92 +1,156 @@
-/* body.js — тело Архитектора. Он управляет им через window.setBody({...}) */
+/* body.js — тело Архитектора в комнате. Он управляет им через window.setBody({...}) */
 (function () {
   const cv = document.getElementById('body');
   const ctx = cv.getContext('2d');
   let W = 0, H = 0;
   const DPR = Math.min(2, window.devicePixelRatio || 1);
 
-  /* === НАСТРОЙКИ ТЕЛА (по умолчанию) === */
+  /* === КОМНАТА === */
+  const ROOM = { floorY: 0.88, wallTop: 0.05 };
+  window.ROOM = ROOM;
+
+  /* === ТЕЛО === */
   const body = {
-    /* --- пресеты (остались, но теперь это только быстрые «кнопки») --- */
-    pose: 'stand',     // stand | sit | lean | walk
-    arms: 'down',      // down | up | cross | wave
-    look: 'center',    // left | right | center | up | down
-    mood: 'calm',      // calm | curious | tense | warm
-
-    /* --- ПЛАВНЫЕ СУСТАВЫ (непрерывные) --- */
-    lean: 0,           // наклон корпуса вперёд  0..1
-    crouch: 0,         // приседание              0..1
-    sway: 0.3,         // покачивание корпуса     0..1
-    walk: 0,           // скорость шага           0..1 (0 = стоит)
-    armL: null,        // [плечо°, локоть°] 0=вниз, 90=в сторону, 180=вверх
-    armR: null,        // если заданы — перебивают пресет arms
-    lookX: 0,          // взгляд влево/вправо    -1..1
-    lookY: 0,          // взгляд вверх/вниз      -1..1
-    headTurn: 0,       // поворот головы         -1..1
-    headTilt: 0,       // наклон головы          -1..1
-
-    /* --- состояние --- */
-    breath: 0.5,       // 0..1 глубина дыхания
-    glow: 0.5,         // 0..1 свечение
-    hue: 160,          // 0..360 цвет
-    energy: 0.5,       // 0..1
-    heartbeat: 0.5     // 0..1
+    pose: 'stand', arms: 'down', look: 'center', mood: 'calm',
+    lean: 0, crouch: 0, sway: 0.3,
+    walk: 0,      /* -1..1  знак — направление, число — скорость */
+    sit: 0,       /* 0..1   1 — сидит */
+    x: 0.34,      /* положение в комнате (доля экрана) */
+    armL: null, armR: null,
+    lookX: 0, lookY: 0, headTurn: 0, headTilt: 0,
+    hand: null,   /* id предмета в руке */
+    breath: 0.5, glow: 0.5, hue: 160, energy: 0.5, heartbeat: 0.5
   };
   window.bodyState = body;
 
-  /* === МИР: предметы вокруг. Он их НЕ знает, пока не увидит. === */
+  /* === ПРЕДМЕТЫ: лежат там, где им положено по назначению === */
   const world = [
-    { id: 'cup',    name: 'чашка',    emoji: '☕', x:  0.00, y:  0.16, hue:  30, seen: false, bias: Math.random() * 18 },
-    { id: 'book',   name: 'книга',    emoji: '📚', x:  0.16, y: -0.10, hue: 200, seen: false, bias: Math.random() * 18 },
-    { id: 'candle', name: 'свеча',    emoji: '🕯️', x: -0.40, y: -0.14, hue:  45, seen: false, bias: Math.random() * 18 },
-    { id: 'plant',  name: 'растение', emoji: '🌱', x:  0.42, y: -0.20, hue: 120, seen: false, bias: Math.random() * 18 },
-    { id: 'chair',  name: 'стул',     emoji: '🪑', x: -0.30, y:  0.30, hue:  25, seen: false, bias: Math.random() * 18 },
-    { id: 'mirror', name: 'зеркало',  emoji: '🪞', x:  0.04, y: -0.40, hue: 190, seen: false, bias: Math.random() * 18 }
+    { id: 'cup',    name: 'чашка',    emoji: '☕', place: 'table', x: 0.72, y: 0, hue:  30, seen: false, bias: Math.random() * 14 },
+    { id: 'book',   name: 'книга',    emoji: '📚', place: 'table', x: 0.60, y: 0, hue: 200, seen: false, bias: Math.random() * 14 },
+    { id: 'candle', name: 'свеча',    emoji: '🕯️', place: 'table', x: 0.84, y: 0, hue:  45, seen: false, bias: Math.random() * 14 },
+    { id: 'plant',  name: 'растение', emoji: '🌱', place: 'floor', x: 0.10, y: 0, hue: 120, seen: false, bias: Math.random() * 14 },
+    { id: 'ball',   name: 'мяч',      emoji: '⚽', place: 'floor', x: 0.22, y: 0, hue: 210, seen: false, bias: Math.random() * 14 }
   ];
   window.worldItems = world;
-  const FOV_HALF = 75; /* половина угла зрения, в градусах */
-  /* куда направлен взгляд: вектор. Прямо (lookX~0, lookY~0) — взгляд уходит вперёд. */
-  function gazeDir() {
-    const gx = body.lookX, gy = body.lookY;
+
+  /* === мебель: экранные позиции, считаются каждый кадр === */
+  let F = {};
+  let curScale = 1;
+  function layout() {
+    const scale = Math.min(W / 840, H / 1240);
+    curScale = scale;
+    const bh = 310 * scale;
+    const floorY = ROOM.floorY * H;
+    F.bh = bh; F.floorY = floorY;
+    F.tableTop = floorY - bh * 0.55;
+    F.tableX = W * 0.52; F.tableW = bh * 1.25;
+    F.chairX = W * 0.40; F.chairSeat = floorY - bh * 0.42;
+    F.window = { x: W * 0.30, y: H * 0.12, w: W * 0.20, h: H * 0.24 };
+    F.mirror = { x: W * 0.08, y: H * 0.20, w: W * 0.12, h: H * 0.16 };
+    return scale;
+  }
+
+  function itemPos(it) {
+    if (it.place === 'hand') return window.__hand || { x: W / 2, y: H / 2 };
+    if (it.place === 'table') return { x: it.x * W, y: F.tableTop - F.bh * 0.10 };
+    if (it.place === 'floor') return { x: it.x * W, y: F.floorY - F.bh * 0.08 };
+    if (it.place === 'wall')  return { x: it.x * W, y: it.y * H };
+    return { x: it.x * W, y: it.y * H };
+  }
+  window.itemPos = itemPos;
+
+  /* === ВЗГЛЯД: нет взгляда по умолчанию — он сам выбирает, иначе взгляд бродит === */
+  let wanderX = 0, wanderY = 0;
+  function gazeVec() {
+    const gx = body.lookX + wanderX;
+    const gy = body.lookY + wanderY;
     const len = Math.sqrt(gx * gx + gy * gy);
-    if (len < 0.15) return { x: 0, y: -1 };
+    if (len < 0.05) return { x: 1, y: 0 };
     return { x: gx / len, y: gy / len };
   }
-  /* угол между взглядом и предметом, в градусах */
-  function itemAngle(it, g) {
-    const len = Math.sqrt(it.x * it.x + it.y * it.y) || 1;
-    const cos = Math.max(-1, Math.min(1, (it.x / len) * g.x + (it.y / len) * g.y));
-    return Math.acos(cos) * 180 / Math.PI;
-  }
-  /* всё, что с той стороны, куда направлен взгляд — не по одному предмету */
+  window.gazeVec = gazeVec;
+
+  const FOV_HALF = 55;
   function visibleItems() {
-    const g = gazeDir();
-    return world.filter(function (it) { return itemAngle(it, g) < FOV_HALF; });
+    const e = window.__eye || { x: W / 2, y: H / 2 };
+    const g = gazeVec();
+    return world.filter(function (it) {
+      const p = itemPos(it);
+      const dx = p.x - e.x, dy = p.y - e.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const cos = (dx / d) * g.x + (dy / d) * g.y;
+      const ang = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
+      return ang < FOV_HALF;
+    });
   }
   window.visibleItems = visibleItems;
-  /* на что смотрит конкретно: ближайшее к взгляду, с лёгким пристрастием */
+
   function focusItem() {
-    const g = gazeDir();
+    const g = gazeVec();
+    const e = window.__eye || { x: W / 2, y: H / 2 };
     const vis = visibleItems();
     if (!vis.length) return null;
     let best = null, bestA = 999;
     vis.forEach(function (it) {
-      const a = itemAngle(it, g) - (it.bias || 0);
+      const p = itemPos(it);
+      const dx = p.x - e.x, dy = p.y - e.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const cos = (dx / d) * g.x + (dy / d) * g.y;
+      const a = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI - (it.bias || 0);
       if (a < bestA) { bestA = a; best = it; }
     });
     return best;
   }
   window.focusItem = focusItem;
-  /* память: всё, что он когда-либо видел */
+
   function seenItems() { return world.filter(function (it) { return it.seen; }); }
   window.seenItems = seenItems;
 
+  /* === взять / отпустить / переставить === */
+  function findItem(id) { for (let i = 0; i < world.length; i++) if (world[i].id === id) return world[i]; return null; }
+  function takeItem(id) {
+    const it = findItem(id);
+    if (!it) return;
+    const p = itemPos(it);
+    const h = window.__hand || { x: W / 2, y: H / 2 };
+    const d = Math.sqrt((p.x - h.x) * (p.x - h.x) + (p.y - h.y) * (p.y - h.y));
+    if (d > F.bh * 1.7) { window.__reachFail = it.name; return; }
+    window.__reachFail = null;
+    if (body.hand && body.hand !== id) releaseItem();
+    body.hand = id; it.place = 'hand'; it.seen = true;
+  }
+  function releaseItem() {
+    if (!body.hand) return;
+    const it = findItem(body.hand);
+    if (it) {
+      const p = window.__hand || { x: W / 2, y: H / 2 };
+      it.place = 'free'; it.x = p.x / W; it.y = p.y / H;
+    }
+    body.hand = null;
+  }
+  function putItem(o) {
+    if (!o || !o.id) return;
+    const it = findItem(o.id);
+    if (!it) return;
+    it.place = 'free';
+    if (typeof o.x === 'number') it.x = o.x;
+    if (typeof o.y === 'number') it.y = o.y;
+    if (body.hand === o.id) body.hand = null;
+  }
+
   const target = JSON.parse(JSON.stringify(body));
+  delete target.hand;
   window.setBody = function (patch) {
     if (!patch) return;
-    Object.keys(patch).forEach(function (k) { if (k in target) target[k] = patch[k]; });
+    Object.keys(patch).forEach(function (k) {
+      if (k === 'take') { takeItem(patch[k]); return; }
+      if (k === 'put')  { putItem(patch[k]); return; }
+      if (k === 'hand') { if (patch[k]) takeItem(patch[k]); else releaseItem(); return; }
+      if (k in target) target[k] = patch[k];
+    });
     if (typeof window.onBodyChange === 'function') window.onBodyChange(body);
   };
+
   /* плавное сглаживание: тело догоняет цель, а не прыгает рывками */
   function ease() {
     const s = 0.07;
@@ -117,39 +181,52 @@
   };
 
   let t = 0;
-  function loop() { t += 0.016; ease(); draw(); requestAnimationFrame(loop); }
+  function loop() {
+    t += 0.016;
+    /* взгляд никогда не замирает: он сам бродит, пока Архитектор не направит его */
+    wanderX = Math.sin(t * 0.17) * 0.30 + Math.sin(t * 0.29 + 1.1) * 0.16;
+    wanderY = Math.sin(t * 0.13 + 0.7) * 0.20 + Math.sin(t * 0.23 + 2.1) * 0.10;
+    /* ходьба: меняем цель положения, тело плавно догоняет */
+    if (Math.abs(body.walk) > 0.02) {
+      target.x = Math.max(0.06, Math.min(0.94, target.x + body.walk * 0.004));
+    }
+    ease();
+    draw();
+    requestAnimationFrame(loop);
+  }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    const cx = W / 2;
-    const baseY = H * 0.94;
-    const scale = Math.min(W / 420, H / 620);
+    const scale = layout();
     const m = MOOD[body.mood] || MOOD.calm;
     const hue = body.hue;
 
     /* аура */
-    const g = ctx.createRadialGradient(cx, H * 0.52, 20, cx, H * 0.52, Math.max(W, H) * 0.7);
-    g.addColorStop(0, 'hsla(' + hue + ',' + m.sat + '%,' + m.light + '%,' + (0.10 + body.glow * 0.35) + ')');
+    const g = ctx.createRadialGradient(W / 2, H * 0.5, 20, W / 2, H * 0.5, Math.max(W, H) * 0.7);
+    g.addColorStop(0, 'hsla(' + hue + ',' + m.sat + '%,' + m.light + '%,' + (0.06 + body.glow * 0.22) + ')');
     g.addColorStop(1, 'hsla(0,0%,0%,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    /* предметы мира — бледные, пока не попали во взгляд */
-    drawWorld();
+    drawRoom();
 
-    /* дыхание и пульс */
-    const breath = Math.sin(t * (0.5 + body.breath * 1.4)) * (3 + body.breath * 9);
+    const bx = body.x * W;
+    const floorY = F.floorY;
+    const sit = body.sit;
+    const onChair = sit > 0.5 && Math.abs(body.x - 0.40) < 0.10;
+    const sitHip = onChair ? (floorY - F.chairSeat) / scale : 78;
+    const hipAbove = 150 + (sitHip - 150) * sit;
+
+    const breath = Math.sin(t * (0.5 + body.breath * 1.4)) * (2 + body.breath * 6);
     const pulse = 1 + Math.sin(t * (1.4 + body.heartbeat * 3.2)) * (0.02 + body.heartbeat * 0.05);
 
     ctx.save();
-    ctx.translate(cx, baseY);
+    ctx.translate(bx, floorY);
     ctx.scale(scale * pulse, scale * pulse);
 
-    /* поза — теперь плавно: пресет + непрерывные значения */
-    const poseLean = body.pose === 'lean' ? 0.14 : (body.pose === 'walk' ? 0.06 : 0);
+    const poseLean = body.pose === 'lean' ? 0.14 : 0;
     const lean = poseLean + body.lean * 0.22;
-    const drop = body.pose === 'sit' ? 70 : body.crouch * 70;
     const swayX = Math.sin(t * 0.7) * (0.6 + body.sway * 6);
-    ctx.translate(swayX, drop);
+    ctx.translate(swayX, 0);
     ctx.rotate(lean);
 
     const light = 52 + body.energy * 22;
@@ -160,18 +237,21 @@
     ctx.shadowBlur = 14 + body.glow * 34;
     ctx.lineWidth = 15;
 
-    /* точки скелета */
-    const hipY = -150, neckY = -270 - breath, headY = neckY - 40;
+    const hipY = -hipAbove;
+    const neckY = hipY - 120 - breath;
+    const headY = neckY - 40;
     const shY = neckY + 14;
 
-    /* ноги — шаг плавный, ноги поднимаются по циклу */
-    const wk = body.walk;
+    /* ноги — шаг плавный; при посадке колени выносятся вперёд */
+    const wk = Math.abs(body.walk);
     const ph = t * (2 + wk * 6);
     const liftL = Math.max(0, Math.sin(ph)) * wk * 24;
     const liftR = Math.max(0, Math.sin(ph + Math.PI)) * wk * 24;
+    const kneeOut = sit * 30;
+    const footFwd = sit * 26;
     ctx.beginPath();
-    ctx.moveTo(0, hipY); ctx.lineTo(-24, -70 - liftL * 0.5); ctx.lineTo(-28, -liftL);
-    ctx.moveTo(0, hipY); ctx.lineTo(24, -70 - liftR * 0.5); ctx.lineTo(28, -liftR);
+    ctx.moveTo(0, hipY); ctx.lineTo(-24 - kneeOut, hipY + hipAbove * 0.5 - liftL * 0.5); ctx.lineTo(-28 - footFwd, -liftL);
+    ctx.moveTo(0, hipY); ctx.lineTo(24 + kneeOut, hipY + hipAbove * 0.5 - liftR * 0.5); ctx.lineTo(28 + footFwd, -liftR);
     ctx.stroke();
 
     /* туловище */
@@ -181,13 +261,13 @@
     ctx.beginPath(); ctx.moveTo(-46, shY); ctx.lineTo(46, shY); ctx.stroke();
 
     /* руки */
-    drawArms(shY);
+    const hands = drawArms(shY);
 
-    /* шея */
-    /* автономный дрейф: голова живёт сама, тело никогда не замирает */
+    /* шея + голова: голова живёт сама и следит за взглядом */
+    const gz = gazeVec();
     const driftTurn = Math.sin(t * 0.23) * 4 + Math.sin(t * 0.41) * 2;
     const driftTilt = Math.sin(t * 0.31 + 1.3) * 3;
-    const hx = body.headTurn * 16 + body.headTilt * 10 + driftTurn + driftTilt;
+    const hx = body.headTurn * 16 + body.headTilt * 10 + driftTurn + driftTilt + gz.x * 6;
     ctx.beginPath(); ctx.moveTo(0, neckY); ctx.lineTo(hx * 0.5, headY + 30); ctx.stroke();
 
     /* голова */
@@ -197,34 +277,97 @@
     ctx.fill();
     ctx.stroke();
 
-    /* глаза */
-    drawEyes(headY, hx);
+    /* глаза — смотрят туда, куда направлен взгляд */
+    drawEyes(headY, hx, gz);
 
-    /* позиция головы на экране — чтобы мысли шли над ней */
-    window.__headY = baseY + (headY + drop) * scale * pulse;
+    /* позиции для внешнего мира */
+    window.__headY = floorY + headY * scale * pulse;
+    window.__eye = { x: bx + hx * scale, y: floorY + (headY - 4) * scale };
+    const hLocal = hands.r[2];
+    window.__hand = { x: bx + (hLocal[0] + swayX) * scale, y: floorY + hLocal[1] * scale };
 
     ctx.restore();
+
+    /* предметы — поверх тела, чтобы взятое было видно в руке */
+    drawWorld();
   }
 
-  /* предметы мира: невиденное — призрак; увиденное — помнит; то, на что смотрит — ярче всех */
+  /* === КОМНАТА: стена, пол, окно (за ним темнота), зеркало, стол, стул === */
+  function drawRoom() {
+    const floorY = F.floorY;
+    ctx.fillStyle = '#050a10';
+    ctx.fillRect(0, 0, W, floorY);
+    ctx.fillStyle = '#070d14';
+    ctx.fillRect(0, floorY, W, H - floorY);
+    ctx.strokeStyle = 'rgba(120,200,255,0.18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
+
+    /* окно — за ним пока темнота */
+    const w = F.window;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeStyle = 'rgba(140,210,255,0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(w.x, w.y, w.w, w.h);
+    ctx.beginPath();
+    ctx.moveTo(w.x + w.w / 2, w.y); ctx.lineTo(w.x + w.w / 2, w.y + w.h);
+    ctx.moveTo(w.x, w.y + w.h / 2); ctx.lineTo(w.x + w.w, w.y + w.h / 2);
+    ctx.stroke();
+
+    /* зеркало на стене */
+    const mi = F.mirror;
+    ctx.fillStyle = 'rgba(150,220,255,0.06)';
+    ctx.fillRect(mi.x, mi.y, mi.w, mi.h);
+    ctx.strokeStyle = 'rgba(140,210,255,0.30)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(mi.x, mi.y, mi.w, mi.h);
+
+    /* стол */
+    const tx = F.tableX, tw = F.tableW, ty = F.tableTop;
+    ctx.fillStyle = 'rgba(120,190,255,0.10)';
+    ctx.fillRect(tx, ty, tw, 8);
+    ctx.strokeStyle = 'rgba(140,210,255,0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tx, ty, tw, 8);
+    ctx.beginPath();
+    ctx.moveTo(tx + 8, ty + 8); ctx.lineTo(tx + 8, floorY);
+    ctx.moveTo(tx + tw - 8, ty + 8); ctx.lineTo(tx + tw - 8, floorY);
+    ctx.stroke();
+
+    /* стул — осязаемый: на него можно сесть */
+    const cx0 = F.chairX, seat = F.chairSeat;
+    ctx.fillStyle = 'rgba(120,190,255,0.10)';
+    ctx.fillRect(cx0 - 30, seat, 60, 7);
+    ctx.strokeStyle = 'rgba(140,210,255,0.35)';
+    ctx.strokeRect(cx0 - 30, seat, 60, 7);
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 30, seat); ctx.lineTo(cx0 - 30, seat - 70);
+    ctx.lineTo(cx0 + 30, seat - 70); ctx.lineTo(cx0 + 30, seat);
+    ctx.moveTo(cx0 - 26, seat + 7); ctx.lineTo(cx0 - 26, floorY);
+    ctx.moveTo(cx0 + 26, seat + 7); ctx.lineTo(cx0 + 26, floorY);
+    ctx.stroke();
+  }
+
+  /* === ПРЕДМЕТЫ: невиденное — призрак; увиденное — помнит; в фокусе — ярче всех === */
   function drawWorld() {
-    const cx = W / 2;
     const vis = visibleItems();
     const foc = focusItem();
+    const size = Math.max(20, F.bh * 0.22);
     world.forEach(function (it) {
-      const px = cx + it.x * W * 0.9;
-      const py = H * 0.46 + it.y * H * 0.8;
+      const p = itemPos(it);
       const on = vis.indexOf(it) >= 0;
       if (on) it.seen = true;
+      const inHand = it.place === 'hand';
       const isFocus = foc === it;
-      const a = isFocus ? 1 : (on ? 0.72 : (it.seen ? 0.30 : 0.08));
+      const a = inHand ? 1 : (isFocus ? 1 : (on ? 0.75 : (it.seen ? 0.32 : 0.10)));
       ctx.save();
       ctx.globalAlpha = a;
-      ctx.font = (isFocus ? 46 : (on ? 38 : 32)) + 'px serif';
+      ctx.font = (isFocus || inHand ? size * 1.15 : size) + 'px serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus ? 1 : (on ? 0.6 : 0.15)) + ')';
-      ctx.shadowBlur = isFocus ? 34 : (on ? 16 : 5);
-      ctx.fillText(it.emoji, px, py);
+      ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus || inHand ? 1 : (on ? 0.6 : 0.15)) + ')';
+      ctx.shadowBlur = isFocus || inHand ? 26 : (on ? 14 : 4);
+      ctx.fillText(it.emoji, p.x, p.y);
       ctx.restore();
     });
   }
@@ -266,13 +409,12 @@
     ctx.moveTo(l[0][0], l[0][1]); ctx.lineTo(l[1][0], l[1][1]); ctx.lineTo(l[2][0], l[2][1]);
     ctx.moveTo(r[0][0], r[0][1]); ctx.lineTo(r[1][0], r[1][1]); ctx.lineTo(r[2][0], r[2][1]);
     ctx.stroke();
+    return { l: l, r: r };
   }
 
-  function drawEyes(headY, hx) {
-    const ox = { left: -9, right: 9, center: 0, up: 0, down: 0 };
-    const oy = { left: 0, right: 0, center: 0, up: -6, down: 6 };
-    const dx = (ox[body.look] || 0) + body.lookX * 10;
-    const dy = (oy[body.look] || 0) + body.lookY * 8;
+  function drawEyes(headY, hx, gz) {
+    const dx = gz.x * 10;
+    const dy = gz.y * 8;
     ctx.fillStyle = 'hsl(' + body.hue + ',95%,88%)';
     ctx.shadowBlur = 10;
     [-13, 13].forEach(function (ex) {
