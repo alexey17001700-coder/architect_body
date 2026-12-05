@@ -164,7 +164,7 @@
   function showThink(text) {
     think.textContent = '💭 ' + text;
     const ro = window.roomOffset ? window.roomOffset() : { x: 0, y: 0 };
-if (window.__headY) think.style.top = Math.max(56, window.__headY + ro.y - 78) + 'px';
+if (window.__headY) think.style.top = Math.max(window.innerHeight * 0.45, window.__headY + ro.y - 78) + 'px';
     think.classList.add('show');
   }
 
