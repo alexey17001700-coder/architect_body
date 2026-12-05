@@ -33,7 +33,7 @@ html, body {
 
 /* показания тела — слева, ниже чата: смайлик + проценты */
 .vitals {
-  position: fixed; left: 8px; top: 46%; z-index: 5;
+  position: fixed; left: 8px; top: 152px; z-index: 5;
   font-size: 12px; line-height: 1.7; pointer-events: none;
   color: #9ff5d8; text-shadow: 0 0 10px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.9);
 }
