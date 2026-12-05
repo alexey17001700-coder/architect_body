@@ -48,13 +48,13 @@
   let F = {};
   let curScale = 1;
   function layout() {
-    const scale = Math.min(W / 840, H / 1240);
+    const scale = (W / ROOM_W) * 1.13;   /* один масштаб на обе оси — пропорции комнаты не ломаются */
     curScale = scale;
     const bh = 310 * scale;
     const floorY = ROOM.floorY * H;
     F.bh = bh; F.floorY = floorY;
     F.tableTop = floorY - bh * 0.55;
-    F.tableX = W * 0.52; F.tableW = bh * 1.25;
+    F.tableX = W * 0.46; F.tableW = bh * 1.25;
     F.chairX = W * 0.40; F.chairSeat = floorY - bh * 0.42;
     /* окно — на реалистичной высоте: подоконник ~0.85 м от пола, окно ~1.4 м высотой.
        Считаем от высоты стены (пол = floorY, потолок = 0). */
