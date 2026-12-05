@@ -179,14 +179,22 @@
   function takeItem(id) {
     const it = findItem(id);
     if (!it) { window.__actionMsg = 'НЕ НАЙДЕНО: «' + id + '». Доступные id: ' + IDS + '.'; return; }
+    if (body.fall > 0.4) { window.__actionMsg = 'ТЫ ЛЕЖИШЬ и не можешь взять: сначала встань — поставь lean:0, crouch:0, fall:0.'; return; }
     if (body.hand === it.id) { window.__actionMsg = 'УЖЕ В РУКЕ: ' + it.emoji + ' ' + it.name + ' — он уже у тебя, брать снова не нужно.'; return; }
-    const p = itemPos(it);
-    const h = window.__hand || { x: W / 2, y: H / 2 };
-    const d = Math.sqrt((p.x - h.x) * (p.x - h.x) + (p.y - h.y) * (p.y - h.y));
-    if (d > F.bh * 1.7) { window.__actionMsg = 'СЛИШКОМ ДАЛЕКО: ' + it.emoji + ' ' + it.name + ' — подойди ближе (walk), потом возьми снова.'; return; }
+    /* чтобы взять — надо СМОТРЕТЬ на предмет: иначе не знаешь, где он и как далеко */
+    const foc = focusItem();
+    if (foc !== it) {
+      window.__actionMsg = 'ТЫ НЕ СМОТРИШЬ НА ' + it.emoji + ' ' + it.name + ': сначала направь взгляд на него (lookX/lookY), потом бери.';
+      return;
+    }
+    const rw = reachWord(it);
+    if (rw === 'не дотянешься — надо подойти') {
+      window.__actionMsg = 'НЕ ДОТЯНУЛСЯ до ' + it.emoji + ' ' + it.name + ': подойди ближе (walk), потом возьми снова.';
+      return;
+    }
     if (body.hand && body.hand !== it.id) releaseItem();
     body.hand = it.id; it.place = 'hand'; it.seen = true;
-    window.__actionMsg = 'ВЗЯЛ: ' + it.emoji + ' ' + it.name + ' — теперь он у тебя в руке.';
+    window.__actionMsg = 'ВЗЯЛ: ' + it.emoji + ' ' + it.name + ' — теперь он у тебя в руке. Рука больше не пуста.';
   }
   function releaseItem() {
     if (!body.hand) return;
