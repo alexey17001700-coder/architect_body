@@ -432,6 +432,107 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   }
 
   /* === КОМНАТА: стена, пол, окно (за ним темнота), зеркало, стол, стул === */
+  /* погода Саратова — настоящая, из правды (Open-Meteo, без ключа) */
+  window.saratovWeather = { temp: null, code: null, kind: '', isDay: 1, wind: null, ok: false };
+  window.saratovWeatherWord = function () {
+    const w = window.saratovWeather;
+    if (!w.ok) return 'неизвестно';
+    return w.kind + (w.temp !== null ? ', ' + Math.round(w.temp) + '°' : '');
+  };
+  (function fetchWeather() {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=51.5336&longitude=46.0343'
+      + '&current=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=Europe%2FSaratov';
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      const c = d && d.current; if (!c) return;
+      const code = c.weather_code;
+      const kind =
+        code === 0 ? 'ясно'
+        : code <= 2 ? 'малооблачно'
+        : code === 3 ? 'облачно'
+        : (code === 45 || code === 48) ? 'туман'
+        : (code >= 51 && code <= 57) ? 'морось'
+        : (code >= 61 && code <= 67) ? 'дождь'
+        : (code >= 71 && code <= 77) ? 'снег'
+        : (code >= 80 && code <= 82) ? 'ливень'
+        : (code >= 85 && code <= 86) ? 'снегопад'
+        : (code >= 95) ? 'гроза' : 'облачно';
+      window.saratovWeather = { temp: c.temperature_2m, code: code, kind: kind, isDay: c.is_day, wind: c.wind_speed_10m, ok: true };
+    }).catch(function () { /* не смог — окно останется по времени суток */ });
+    setTimeout(fetchWeather, 10 * 60 * 1000);
+  })();
+
+  /* рисует погоду внутри окна: облака, дождь, снег, туман, солнце/луну */
+  function drawWeather(w, tw) {
+    const ww = window.saratovWeather || {};
+    const kind = ww.ok ? ww.kind : '';
+    const tsec = performance.now() / 1000;
+    const night = tw.word === 'ночь';
+    const cloudy = (kind === 'облачно' || kind === 'малооблачно' || kind === 'дождь'
+      || kind === 'ливень' || kind === 'снег' || kind === 'снегопад' || kind === 'гроза' || kind === 'морось');
+    ctx.save();
+    ctx.beginPath(); ctx.rect(w.x, w.y, w.w, w.h); ctx.clip();
+
+    /* солнце / луна — если небо видно */
+    if (!cloudy || kind === 'малооблачно') {
+      const sx = w.x + w.w * 0.68, sy = w.y + w.h * (night ? 0.28 : 0.26);
+      ctx.beginPath(); ctx.arc(sx, sy, Math.min(w.w, w.h) * 0.10, 0, Math.PI * 2);
+      ctx.fillStyle = night ? 'rgba(220,230,255,0.75)' : 'rgba(255,240,180,0.85)';
+      ctx.fill();
+    }
+
+    /* облака — плывут */
+    if (cloudy) {
+      const dense = (kind === 'облачно' || kind === 'дождь' || kind === 'ливень' || kind === 'гроза') ? 1 : 0.5;
+      for (let i = 0; i < 3; i++) {
+        const cx = w.x + ((tsec * 6 + i * w.w * 0.45) % (w.w * 1.6)) - w.w * 0.3;
+        const cy = w.y + w.h * (0.18 + i * 0.09);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, w.w * 0.22, w.h * 0.09, 0, 0, Math.PI * 2);
+        ctx.fillStyle = night ? 'rgba(40,50,70,' + (0.5 * dense) + ')' : 'rgba(200,210,225,' + (0.55 * dense) + ')';
+        ctx.fill();
+      }
+    }
+
+    /* дождь */
+    if (kind === 'дождь' || kind === 'ливень' || kind === 'морось' || kind === 'гроза') {
+      const n = kind === 'ливень' ? 26 : kind === 'морось' ? 10 : 18;
+      ctx.strokeStyle = 'rgba(150,200,255,0.45)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < n; i++) {
+        const seed = i * 37.7;
+        const x = w.x + ((seed * 13) % w.w);
+        const y = w.y + ((tsec * 260 + seed * 29) % w.h);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke();
+      }
+    }
+
+    /* снег */
+    if (kind === 'снег' || kind === 'снегопад') {
+      const n = kind === 'снегопад' ? 24 : 16;
+      ctx.fillStyle = 'rgba(235,245,255,0.85)';
+      for (let i = 0; i < n; i++) {
+        const seed = i * 41.3;
+        const x = w.x + ((seed * 17 + Math.sin(tsec * 0.8 + i) * 8) % w.w);
+        const y = w.y + ((tsec * 60 + seed * 23) % w.h);
+        ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    /* туман */
+    if (kind === 'туман') {
+      ctx.fillStyle = 'rgba(190,200,215,0.35)';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+    }
+
+    /* вспышка при грозе */
+    if (kind === 'гроза' && (tsec % 7) < 0.12) {
+      ctx.fillStyle = 'rgba(230,240,255,0.5)';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+    }
+
+    ctx.restore();
+  }
+
   function drawRoom() {
     const floorY = F.floorY;
     ctx.fillStyle = '#050a10';
