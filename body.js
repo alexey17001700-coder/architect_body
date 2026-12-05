@@ -1270,14 +1270,15 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus || inHand ? 1 : (on ? 0.85 : 0.5)) + ')';
       ctx.shadowBlur = isFocus || inHand ? 30 : (on ? 24 : 16);
       ctx.fillText(it.emoji, p.x, p.y);
-      /* контур — ярко вспыхивает, когда он смотрит именно на этот предмет */
-      if (isFocus) {
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = 'hsla(' + it.hue + ',100%,65%,1)';
-        ctx.strokeStyle = 'hsla(' + it.hue + ',100%,74%,0.95)';
-        ctx.lineWidth = 2.5;
+      /* контур — вспыхивает у ВСЕХ предметов в поле зрения.
+         Тот, на кого он смотрит прямо, — ярче и крупнее. */
+      if (on || inHand) {
+        ctx.shadowBlur = isFocus ? 18 : 10;
+        ctx.shadowColor = 'hsla(' + it.hue + ',100%,65%,' + (isFocus ? 1 : 0.7) + ')';
+        ctx.strokeStyle = 'hsla(' + it.hue + ',100%,74%,' + (isFocus ? 0.95 : 0.55) + ')';
+        ctx.lineWidth = isFocus ? 2.5 : 1.4;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, size * 0.80, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, size * (isFocus ? 0.80 : 0.72), 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
