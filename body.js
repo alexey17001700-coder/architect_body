@@ -985,13 +985,34 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     /* цветок на подоконнике */
     drawFlower(sl.x + sl.w * 0.72, sl.y);
 
-    /* зеркало на стене */
+    /* зеркало на стене — на уровне глаз */
     const mi = F.mirror;
-    ctx.fillStyle = 'rgba(150,220,255,0.06)';
+    ctx.fillStyle = 'rgba(150,220,255,0.09)';
     ctx.fillRect(mi.x, mi.y, mi.w, mi.h);
-    ctx.strokeStyle = 'rgba(140,210,255,0.30)';
+    ctx.strokeStyle = 'rgba(140,210,255,0.35)';
     ctx.lineWidth = 2;
     ctx.strokeRect(mi.x, mi.y, mi.w, mi.h);
+    /* отражение — видно, только если он стоит перед зеркалом */
+    const mcx = mi.x + mi.w / 2;
+    const bxNow = body.x * W;
+    if (Math.abs(bxNow - mcx) < W * 0.34) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(mi.x, mi.y, mi.w, mi.h); ctx.clip();
+      const rhx = mcx + (mcx - bxNow) * 0.5;
+      const rhy = F.eyeY - mi.h * 0.06;
+      ctx.strokeStyle = 'hsla(' + body.hue + ',80%,68%,0.5)';
+      ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(rhx, rhy, mi.w * 0.15, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rhx - mi.w * 0.30, rhy + mi.h * 0.26);
+      ctx.lineTo(rhx + mi.w * 0.30, rhy + mi.h * 0.26);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rhx, rhy + mi.h * 0.26);
+      ctx.lineTo(rhx, mi.y + mi.h);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     /* стол */
     const tx = F.tableX, tblW = F.tableW, ty = F.tableTop;
