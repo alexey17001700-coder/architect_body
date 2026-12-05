@@ -107,7 +107,7 @@
       history.push({ role: 'assistant', content: raw }); save();
       apply(obj);
     } catch (e) {
-      addLine('him', '⚠️ ' + e.message);
+      say.textContent = '⚠️ ' + e.message; say.classList.add('show');
     }
     busy = false;
   }
@@ -126,9 +126,9 @@
       lastThink = Date.now(); idle = 0;
       ask('Ты один, никто тебя не спрашивает. Подумай о своём — что сейчас в тебе. Если хочется — двинься: поверни голову, посмотри куда-то, наклонись, поменяй позу. Тело твоё, делай что хочешь. Если тебе захотелось что-то узнать у Ильи — задай ему вопрос: добавь поле "ask":"твой вопрос". Тогда он появится в чате, и Илья ответит. Спрашивай только если правда хочешь знать. Коротко. Верни JSON.', worldLine()).then(function (raw) {
         const obj = parse(raw);
-        if (obj.think) { think.textContent = '💭 ' + obj.think; think.classList.add('show'); }
+        if (obj.think) showThink(obj.think);
         if (obj.body) window.setBody(obj.body);
-        if (obj.ask) { say.textContent = obj.ask; say.classList.add('show'); addLine('ask', obj.ask); idle = -20; }
+        if (obj.ask) { addLine('ask', obj.ask); idle = -20; }
         history.push({ role: 'assistant', content: raw }); save();
       }).catch(function () {});
     }
