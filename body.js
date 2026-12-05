@@ -237,7 +237,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     if (body.fall > 0.4 || (body.lie || 0) > 0.4) { window.__actionMsg = 'ТЫ ЛЕЖИШЬ и не можешь есть: сначала встань (lie:0, fall:0).'; return; }
     vitals.food = Math.min(1, vitals.food + it.food);
     body.hand = null;
-    it.place = 'gone'; it.hidden = true;
+    const wi = world.indexOf(it); if (wi >= 0) world.splice(wi, 1);
     window.__actionMsg = 'СЪЕЛ: ' + it.emoji + ' ' + it.name + '. Сытость теперь ' + Math.round(vitals.food * 100) + '%. Больше этого предмета в комнате нет.';
   }
   window.eatItem = eatItem;
