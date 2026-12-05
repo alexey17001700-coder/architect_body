@@ -195,6 +195,8 @@
     }
     if (body.hand && body.hand !== it.id) releaseItem();
     body.hand = it.id; it.place = 'hand'; it.seen = true;
+    /* рука тянется к предмету — видно, что он его берёт */
+    if (typeof target !== 'undefined' && target) target.armR = [95, 15];
     window.__actionMsg = 'ВЗЯЛ: ' + it.emoji + ' ' + it.name + ' — теперь он у тебя в руке. Рука больше не пуста.';
   }
   function releaseItem() {
