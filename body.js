@@ -372,6 +372,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
 
   function loop() {
     t += 0.016;
+    if (window.vitalsTick) window.vitalsTick();
     /* если размер ещё не посчитан (canvas 0×0) — пересчитать, иначе тело схлопнется в точку */
     if (W < 2 || H < 2) {
       resize();
