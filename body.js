@@ -321,6 +321,11 @@
     const swayX = Math.sin(t * 0.7) * (0.6 + body.sway * 6);
     ctx.translate(swayX, 0);
     ctx.rotate(lean);
+    /* ФИЗИКА: упал — тело заваливается на бок и оседает на пол */
+    if (body.fall > 0.01) {
+      ctx.translate(0, body.fall * hipAbove * 0.55);
+      ctx.rotate(body.fall * 1.35);
+    }
 
     const light = 52 + body.energy * 22;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
