@@ -101,6 +101,8 @@
     addLine('me', text);
     history.push({ role: 'user', content: text });
     showThink('думаю…');
+    /* локальная реакция «думаю» — мгновенно, не ждём сервер */
+    window.setBody({ mood: 'curious', headTilt: 0.22, lean: 0.22, glow: 0.6, hue: 200 });
     try {
       const raw = await ask(text, worldLine());
       const obj = parse(raw);
