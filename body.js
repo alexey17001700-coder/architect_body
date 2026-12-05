@@ -228,6 +228,20 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     if (typeof target !== 'undefined' && target) target.armR = [95, 15];
     window.__actionMsg = 'ВЗЯЛ: ' + it.emoji + ' ' + it.name + ' — теперь он у тебя в руке. Рука больше не пуста.';
   }
+  /* съесть то, что в руке — пополняет сытость */
+  function eatItem(id) {
+    const it = findItem(id || body.hand);
+    if (!it) { window.__actionMsg = 'НЕ НАЙДЕНО: «' + id + '». Доступные id: ' + IDS + '.'; return; }
+    if (!it.food) { window.__actionMsg = 'ЭТО НЕ ЕДА: ' + it.emoji + ' ' + it.name + ' — это нельзя съесть. Еда: 🍞 хлеб.'; return; }
+    if (body.hand !== it.id) { window.__actionMsg = 'СНАЧАЛА ВОЗЬМИ: ' + it.emoji + ' ' + it.name + ' — он не у тебя в руке. Возьми (take), потом ешь (eat).'; return; }
+    if (body.fall > 0.4 || (body.lie || 0) > 0.4) { window.__actionMsg = 'ТЫ ЛЕЖИШЬ и не можешь есть: сначала встань (lie:0, fall:0).'; return; }
+    vitals.food = Math.min(1, vitals.food + it.food);
+    body.hand = null;
+    it.place = 'gone'; it.hidden = true;
+    window.__actionMsg = 'СЪЕЛ: ' + it.emoji + ' ' + it.name + '. Сытость теперь ' + Math.round(vitals.food * 100) + '%. Больше этого предмета в комнате нет.';
+  }
+  window.eatItem = eatItem;
+
   function releaseItem() {
     if (!body.hand) return;
     const it = findItem(body.hand);
