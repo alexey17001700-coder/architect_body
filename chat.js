@@ -80,7 +80,7 @@
       parts.push('[ТЫ ПОМНИШЬ, ЧТО ВИДЕЛ: ' + seen.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']');
     }
     parts.push('[ТЫ ПОВЁРНУТ ' + (window.getFacing && window.getFacing() < 0 ? 'ВЛЕВО' : 'ВПРАВО') + ': то, что позади, ты не видишь]');
-    if (st.hand) { const hi = window.findItem ? window.findItem(st.hand) : null; parts.push('[В ТВОЕЙ РУКЕ: ' + (hi ? hi.emoji + ' ' + hi.name : st.hand) + ' — ты держишь это]'); }
+    if (st.hand) { const hi = window.findItem ? window.findItem(st.hand) : null; parts.push('[В ТВОЕЙ ПРАВОЙ РУКЕ: ' + (hi ? hi.emoji + ' ' + hi.name : st.hand) + ' — ты держишь это]'); }
     else { parts.push('[В ТВОЕЙ РУКЕ ПУСТО: ты ничего не держишь]'); }
     if (window.__fallen) parts.push('[ТЫ УПАЛ и лежишь на полу: чтобы встать, поставь lean:0, crouch:0, fall:0]');
     if (vis.length) {
