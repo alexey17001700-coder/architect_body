@@ -296,6 +296,32 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       target.x = Math.max(0.06, Math.min(0.94, target.x + body.walk * 0.004));
       facing = body.walk > 0 ? 1 : -1;   /* тело поворачивается туда, куда идёт */
     }
+    /* ФИЗИКА ПРЕДМЕТОВ: ничто не висит в воздухе — всё падает на стол или на пол */
+    const half = F.bh * 0.09;
+    world.forEach(function (it) {
+      if (it.place !== 'free') return;
+      if (it.px === undefined) { it.px = it.x * W; it.py = it.y * H; it.vx = 0; it.vy = 0; }
+      it.vy += 0.9;                      /* гравитация тянет вниз */
+      it.px += it.vx; it.py += it.vy;
+      it.vx *= 0.985;                    /* трение о воздух */
+      /* стены комнаты: не вылетает наружу */
+      if (it.px < W * 0.05) { it.px = W * 0.05; it.vx = Math.abs(it.vx) * 0.4; }
+      if (it.px > W * 0.95) { it.px = W * 0.95; it.vx = -Math.abs(it.vx) * 0.4; }
+      /* столешница: если падает над столом — ложится на стол */
+      const onTableX = Math.abs(it.px - F.tableX) < F.tableW * 0.5;
+      const tableY = F.tableTop - half;
+      if (onTableX && it.py >= tableY && it.py < F.floorY - half) {
+        it.py = tableY; it.vy = 0; it.vx = 0;
+        it.place = 'table'; it.x = it.px / W; it.y = 0;
+        return;
+      }
+      /* пол */
+      const floorTop = F.floorY - half;
+      if (it.py >= floorTop) {
+        it.py = floorTop; it.vy = 0; it.vx = 0;
+        it.place = 'floor'; it.x = it.px / W; it.y = 0;
+      }
+    });
     ease();
     draw();
     requestAnimationFrame(loop);
