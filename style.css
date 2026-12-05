@@ -6,29 +6,22 @@ html, body {
 }
 #body { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
+/* мысли — над головой, на заднем плане: тихие, полупрозрачные */
 .think {
-  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-  max-width: 88%; padding: 4px 10px;
+  position: fixed; top: 42%; left: 50%; transform: translateX(-50%);
+  max-width: 86%; padding: 2px 8px;
   background: transparent; border: none;
-  color: #9ff5d8; font-size: 13px; line-height: 1.4; text-align: center;
-  text-shadow: 0 0 8px rgba(0,0,0,.95), 0 0 4px rgba(0,0,0,.9);
-  opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 5;
-}
-.think.show { opacity: 1; }
-
-.say {
-  position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
-  max-width: 90%; padding: 4px 10px;
-  background: transparent; border: none;
-  color: #eafff6; font-size: 15px; line-height: 1.45; text-align: center;
+  color: #9ff5d8; font-size: 12px; line-height: 1.4; text-align: center;
   text-shadow: 0 0 10px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.9);
-  opacity: 0; transition: opacity .4s; z-index: 5;
+  opacity: 0; transition: opacity .5s; pointer-events: none;
+  filter: blur(.3px); z-index: 1;
 }
-.say.show { opacity: 1; }
+.think.show { opacity: .55; }
 
+/* чат — в самом верху */
 .log {
-  position: fixed; top: 64px; left: 8px; right: 8px; max-height: 34vh;
-  overflow-y: auto; font-size: 12px; line-height: 1.5; z-index: 4;
+  position: fixed; top: 6px; left: 8px; right: 8px; max-height: 32vh;
+  overflow-y: auto; font-size: 12px; line-height: 1.5; z-index: 6;
 }
 .line { padding: 2px 6px; margin: 3px 0; text-shadow: 0 0 8px rgba(0,0,0,.95); }
 .line.me { color: #8fd; }
