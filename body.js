@@ -453,14 +453,8 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]);
     ctx.fillStyle = gr;
     ctx.fillRect(w.x, w.y, w.w, w.h);
-    /* луна ночью, солнце днём */
-    if (tw.word === 'ночь') {
-      ctx.beginPath(); ctx.arc(w.x + w.w * 0.68, w.y + w.h * 0.28, Math.min(w.w, w.h) * 0.10, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(220,230,255,0.75)'; ctx.fill();
-    } else if (tw.word === 'день') {
-      ctx.beginPath(); ctx.arc(w.x + w.w * 0.68, w.y + w.h * 0.26, Math.min(w.w, w.h) * 0.09, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,240,180,0.85)'; ctx.fill();
-    }
+    /* погода за окном — настоящая, Саратов */
+    drawWeather(w, tw);
     ctx.strokeStyle = 'rgba(140,210,255,0.35)';
     ctx.lineWidth = 3;
     ctx.strokeRect(w.x, w.y, w.w, w.h);
