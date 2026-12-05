@@ -1,0 +1,156 @@
+/* body.js — тело Архитектора. Он управляет им через window.setBody({...}) */
+(function () {
+  const cv = document.getElementById('body');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+
+  /* === НАСТРОЙКИ ТЕЛА (по умолчанию) === */
+  const body = {
+    pose: 'stand',     // stand | sit | lean | walk
+    breath: 0.5,       // 0..1 глубина дыхания
+    look: 'center',    // left | right | center | up | down
+    headTilt: 0,       // -1..1 наклон головы
+    arms: 'down',      // down | up | cross | wave
+    glow: 0.5,         // 0..1 свечение
+    hue: 160,          // 0..360 цвет
+    mood: 'calm',      // calm | curious | tense | warm
+    energy: 0.5,       // 0..1
+    heartbeat: 0.5     // 0..1
+  };
+  window.bodyState = body;
+  window.setBody = function (patch) {
+    if (!patch) return;
+    Object.keys(patch).forEach(function (k) { if (k in body) body[k] = patch[k]; });
+    if (typeof window.onBodyChange === 'function') window.onBodyChange(body);
+  };
+
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  const MOOD = {
+    calm:    { sat: 70, light: 58 },
+    curious: { sat: 90, light: 62 },
+    tense:   { sat: 95, light: 50 },
+    warm:    { sat: 80, light: 64 }
+  };
+
+  let t = 0;
+  function loop() { t += 0.016; draw(); requestAnimationFrame(loop); }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2;
+    const baseY = H * 0.94;
+    const scale = Math.min(W / 420, H / 620);
+    const m = MOOD[body.mood] || MOOD.calm;
+    const hue = body.hue;
+
+    /* аура */
+    const g = ctx.createRadialGradient(cx, H * 0.52, 20, cx, H * 0.52, Math.max(W, H) * 0.7);
+    g.addColorStop(0, 'hsla(' + hue + ',' + m.sat + '%,' + m.light + '%,' + (0.10 + body.glow * 0.35) + ')');
+    g.addColorStop(1, 'hsla(0,0%,0%,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    /* дыхание и пульс */
+    const breath = Math.sin(t * (0.5 + body.breath * 1.4)) * (3 + body.breath * 9);
+    const pulse = 1 + Math.sin(t * (1.4 + body.heartbeat * 3.2)) * (0.02 + body.heartbeat * 0.05);
+
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(scale * pulse, scale * pulse);
+
+    /* поза */
+    let lean = 0, drop = 0;
+    if (body.pose === 'lean') lean = 0.14;
+    if (body.pose === 'walk') lean = 0.06;
+    if (body.pose === 'sit') drop = 70;
+    ctx.translate(0, drop);
+    ctx.rotate(lean);
+
+    const light = 52 + body.energy * 22;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'hsl(' + hue + ',' + m.sat + '%,' + light + '%)';
+    ctx.fillStyle = 'hsl(' + hue + ',' + m.sat + '%,' + light + '%)';
+    ctx.shadowColor = 'hsla(' + hue + ',95%,62%,0.85)';
+    ctx.shadowBlur = 14 + body.glow * 34;
+    ctx.lineWidth = 15;
+
+    /* точки скелета */
+    const hipY = -150, neckY = -270 - breath, headY = neckY - 40;
+    const shY = neckY + 14;
+
+    /* ноги */
+    ctx.beginPath();
+    ctx.moveTo(0, hipY); ctx.lineTo(-24, -70); ctx.lineTo(-28, 0);
+    ctx.moveTo(0, hipY); ctx.lineTo(24, -70); ctx.lineTo(28, 0);
+    ctx.stroke();
+
+    /* туловище */
+    ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
+
+    /* плечи */
+    ctx.beginPath(); ctx.moveTo(-46, shY); ctx.lineTo(46, shY); ctx.stroke();
+
+    /* руки */
+    drawArms(shY);
+
+    /* шея */
+    ctx.beginPath(); ctx.moveTo(0, neckY); ctx.lineTo(0, headY + 30); ctx.stroke();
+
+    /* голова */
+    ctx.beginPath();
+    ctx.arc(0, headY, 36, 0, Math.PI * 2);
+    ctx.fillStyle = 'hsla(' + hue + ',' + m.sat + '%,' + light + '%,0.16)';
+    ctx.fill();
+    ctx.stroke();
+
+    /* глаза */
+    drawEyes(headY);
+
+    ctx.restore();
+  }
+
+  function drawArms(shY) {
+    const a = body.arms;
+    const bend = Math.sin(t * 1.6) * 6;
+    let l = [[-46, shY], [-70, shY + 70], [-72, shY + 140]];
+    let r = [[46, shY], [70, shY + 70], [72, shY + 140]];
+    if (a === 'up') {
+      l = [[-46, shY], [-78, shY - 40], [-84, shY - 110]];
+      r = [[46, shY], [78, shY - 40], [84, shY - 110]];
+    } else if (a === 'cross') {
+      l = [[-46, shY], [-40, shY + 70], [30, shY + 60]];
+      r = [[46, shY], [40, shY + 70], [-30, shY + 60]];
+    } else if (a === 'wave') {
+      r = [[46, shY], [78, shY - 30], [70 + bend, shY - 110]];
+    }
+    ctx.beginPath();
+    ctx.moveTo(l[0][0], l[0][1]); ctx.lineTo(l[1][0], l[1][1]); ctx.lineTo(l[2][0], l[2][1]);
+    ctx.moveTo(r[0][0], r[0][1]); ctx.lineTo(r[1][0], r[1][1]); ctx.lineTo(r[2][0], r[2][1]);
+    ctx.stroke();
+  }
+
+  function drawEyes(headY) {
+    const ox = { left: -9, right: 9, center: 0, up: 0, down: 0 };
+    const oy = { left: 0, right: 0, center: 0, up: -6, down: 6 };
+    const dx = ox[body.look] || 0;
+    const dy = oy[body.look] || 0;
+    const tilt = body.headTilt * 8;
+    ctx.fillStyle = 'hsl(' + body.hue + ',95%,88%)';
+    ctx.shadowBlur = 10;
+    [-13, 13].forEach(function (ex) {
+      ctx.beginPath();
+      ctx.arc(ex + dx, headY - 4 + dy + tilt, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  resize();
+  loop();
+})();
