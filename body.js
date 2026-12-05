@@ -815,6 +815,28 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     drawClock();
   }
 
+  /* дверь в стене — квартира без двери не квартира */
+  function drawDoor(floorY, ceilY) {
+    const dw = W * 0.11;
+    const dh = (floorY - ceilY) * 0.62;
+    const dx = W * 0.86;
+    const dy = floorY - dh;
+    ctx.save();
+    /* проём темнее стены */
+    ctx.fillStyle = 'rgba(2,5,9,0.85)';
+    ctx.fillRect(dx, dy, dw, dh);
+    /* наличник */
+    ctx.strokeStyle = 'rgba(140,210,255,0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(dx, dy, dw, dh);
+    /* ручка */
+    ctx.fillStyle = 'rgba(200,230,255,0.55)';
+    ctx.beginPath();
+    ctx.arc(dx + dw * 0.82, dy + dh * 0.52, Math.max(2, dw * 0.05), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   /* === ЧАСЫ НА СТЕНЕ: настоящее время, Саратов ===
      Время берётся из правды — из системных часов устройства, переведённых
      в часовой пояс Саратова. Не с нуля, не выдуманное. */
