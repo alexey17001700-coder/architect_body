@@ -144,6 +144,18 @@
   }
   window.distWord = distWord;
 
+  /* дотягивается ли рука до предмета — он должен видеть свою руку */
+  function reachWord(t) {
+    const p = thingPos(t);
+    const h = window.__hand || { x: W / 2, y: H / 2 };
+    const d = Math.sqrt((p.x - h.x) * (p.x - h.x) + (p.y - h.y) * (p.y - h.y));
+    const u = d / (F.bh || 1);
+    if (u < 0.60) return 'дотянешься';
+    if (u < 1.00) return 'почти дотянешься';
+    return 'не дотянешься — надо подойти';
+  }
+  window.reachWord = reachWord;
+
   /* === взять / отпустить / переставить === */
   /* ищем гибко: по id, по русскому имени, по эмодзи — чтобы "мяч" и "ball" работали одинаково */
   function findItem(id) {
