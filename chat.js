@@ -87,7 +87,13 @@
       const rw = window.reachWord || function () { return ''; };
       parts.push('[ТВОЯ РУКА: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' — ' + rw(i); }).join('; ') + ']');
     }
-    parts.push('[ТЫ: ' + (st.sit > 0.5 ? 'сидишь' : 'стоишь') + ', ' + (st.x < 0.35 ? 'слева в комнате' : st.x > 0.65 ? 'справа в комнате' : 'по центру комнаты') + ']');
+    const poseWord = (st.lie > 0.4) ? 'ЛЕЖИШЬ на полу (ты сам лёг)' : (st.fall > 0.4) ? 'УПАЛ, лежишь на полу' : (st.sit > 0.5) ? 'сидишь' : 'стоишь';
+    const whereWord = st.x < 0.35 ? 'слева в комнате' : st.x > 0.65 ? 'справа в комнате' : 'по центру комнаты';
+    const moveWord = Math.abs(st.walk || 0) > 0.02 ? ('идёшь ' + (st.walk < 0 ? 'влево' : 'вправо')) : 'не идёшь';
+    parts.push('[ТВОЯ ПОЗА: ' + poseWord + ', ' + whereWord + ', ' + moveWord + ']');
+    parts.push('[ТВОЁ ТЕЛО: наклон вперёд ' + (st.lean || 0).toFixed(2) + ', приседание ' + (st.crouch || 0).toFixed(2) + ', покачивание ' + (st.sway || 0).toFixed(2) + ', дыхание ' + (st.breath || 0).toFixed(2) + ', свечение ' + (st.glow || 0).toFixed(2) + ', настроение ' + (st.mood || 'calm') + ', энергия ' + (st.energy || 0).toFixed(2) + ']');
+    parts.push('[ТВОИ РУКИ: правая — ' + armWord(st.armR) + '; левая — ' + armWord(st.armL) + ']');
+    parts.push('[ТВОЙ ВЗГЛЯД: ' + lookWord(st.lookX, st.lookY) + ']');
     if (window.saratovTime) { const t = window.saratovTime(); parts.push('[ВРЕМЯ СЕЙЧАС: ' + (t.h < 10 ? '0' : '') + t.h + ':' + (t.m < 10 ? '0' : '') + t.m + ' — ' + t.word + ']'); }
     if (window.saratovWeatherWord) parts.push('[ЗА ОКНОМ (Саратов): ' + window.saratovWeatherWord() + ']');
     if (window.saratovSleepWord) parts.push('[ТЫ ЧУВСТВУЕШЬ СЕБЯ: ' + window.saratovSleepWord() + ' — тело чувствует реальное время суток само]');
