@@ -452,6 +452,96 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.moveTo(cx0 - 26, seat + 7); ctx.lineTo(cx0 - 26, floorY);
     ctx.moveTo(cx0 + 26, seat + 7); ctx.lineTo(cx0 + 26, floorY);
     ctx.stroke();
+
+    drawClock();
+  }
+
+  /* === ЧАСЫ НА СТЕНЕ: настоящее время, Саратов ===
+     Время берётся из правды — из системных часов устройства, переведённых
+     в часовой пояс Саратова. Не с нуля, не выдуманное. */
+  function saratovNow() {
+    try {
+      const f = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Saratov',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      });
+      const p = {};
+      f.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      return { h: (+p.hour) % 12, m: +p.minute, s: +p.second };
+    } catch (e) {
+      /* если браузер не знает пояс — считаем от UTC+4 (Саратов) */
+      const d = new Date(Date.now() + 4 * 3600 * 1000);
+      return { h: d.getUTCHours() % 12, m: d.getUTCMinutes(), s: d.getUTCSeconds() };
+    }
+  }
+
+  function drawClock() {
+    const c = F.clock;
+    if (!c) return;
+    const now = saratovNow();
+    const R = c.r;
+
+    ctx.save();
+    ctx.shadowBlur = 0;
+
+    /* корпус */
+    ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(8,16,24,0.92)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(140,210,255,0.55)'; ctx.lineWidth = 3; ctx.stroke();
+
+    /* цифры 12 / 3 / 6 / 9 */
+    ctx.fillStyle = 'rgba(190,230,255,0.85)';
+    ctx.font = Math.max(9, R * 0.26) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [['12', 0], ['3', 1], ['6', 2], ['9', 3]].forEach(function (n) {
+      const a = n[1] * Math.PI / 2 - Math.PI / 2;
+      ctx.fillText(n[0], c.x + Math.cos(a) * R * 0.72, c.y + Math.sin(a) * R * 0.72);
+    });
+
+    /* деления — 60 штук, каждое пятое длиннее */
+    ctx.strokeStyle = 'rgba(140,210,255,0.35)'; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 60; i++) {
+      const a = i * Math.PI / 30 - Math.PI / 2;
+      const r1 = R * (i % 5 === 0 ? 0.80 : 0.88);
+      ctx.beginPath();
+      ctx.moveTo(c.x + Math.cos(a) * r1, c.y + Math.sin(a) * r1);
+      ctx.lineTo(c.x + Math.cos(a) * R * 0.94, c.y + Math.sin(a) * R * 0.94);
+      ctx.stroke();
+    }
+
+    /* углы стрелок */
+    const hA = ((now.h + now.m / 60) * Math.PI / 6) - Math.PI / 2;
+    const mA = ((now.m + now.s / 60) * Math.PI / 30) - Math.PI / 2;
+    const sA = (now.s * Math.PI / 30) - Math.PI / 2;
+
+    ctx.lineCap = 'round';
+
+    /* часовая */
+    ctx.strokeStyle = 'rgba(215,242,255,0.95)';
+    ctx.lineWidth = Math.max(2.5, R * 0.09);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y);
+    ctx.lineTo(c.x + Math.cos(hA) * R * 0.46, c.y + Math.sin(hA) * R * 0.46);
+    ctx.stroke();
+
+    /* минутная */
+    ctx.lineWidth = Math.max(2, R * 0.06);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y);
+    ctx.lineTo(c.x + Math.cos(mA) * R * 0.70, c.y + Math.sin(mA) * R * 0.70);
+    ctx.stroke();
+
+    /* секундная — красная, идёт вживую */
+    ctx.strokeStyle = '#ff6b6b';
+    ctx.lineWidth = Math.max(1.2, R * 0.035);
+    ctx.beginPath();
+    ctx.moveTo(c.x - Math.cos(sA) * R * 0.16, c.y - Math.sin(sA) * R * 0.16);
+    ctx.lineTo(c.x + Math.cos(sA) * R * 0.80, c.y + Math.sin(sA) * R * 0.80);
+    ctx.stroke();
+
+    /* ось */
+    ctx.beginPath(); ctx.arc(c.x, c.y, Math.max(2, R * 0.07), 0, Math.PI * 2);
+    ctx.fillStyle = '#ff6b6b'; ctx.fill();
+
+    ctx.restore();
   }
 
   /* === ПРЕДМЕТЫ: невиденное — призрак; увиденное — помнит; в фокусе — ярче всех === */
