@@ -389,7 +389,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.strokeStyle = 'hsl(' + hue + ',' + m.sat + '%,' + light + '%)';
     ctx.fillStyle = 'hsl(' + hue + ',' + m.sat + '%,' + light + '%)';
     ctx.shadowColor = 'hsla(' + hue + ',95%,62%,0.85)';
-    ctx.shadowBlur = 14 + body.glow * 34;
+    ctx.shadowBlur = (14 + body.glow * 34) * (1 - sleep * 0.35);
     ctx.lineWidth = 15;
 
     const hipY = -hipAbove;
