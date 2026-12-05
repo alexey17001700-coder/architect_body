@@ -163,8 +163,14 @@
   /* мысль — над головой, на заднем плане */
   function showThink(text) {
     think.textContent = '💭 ' + text;
-    const ro = window.roomOffset ? window.roomOffset() : { x: 0, y: 0 };
-if (window.__headY) think.style.top = Math.max(window.innerHeight * 0.45, window.__headY + ro.y - 78) + 'px';
+    const ro = window.roomOffset ? window.roomOffset() : { x: 0, y: 0, w: 0 };
+    if (window.__headY) think.style.top = Math.max(window.innerHeight * 0.45, window.__headY + ro.y - 78) + 'px';
+    /* держим мысли ВНУТРИ комнаты: прижимаем к правой стене, а не к краю экрана */
+    if (ro.w) {
+      const rightGap = Math.max(8, window.innerWidth - (ro.x + ro.w) + 8);
+      think.style.right = rightGap + 'px';
+      think.style.maxWidth = Math.round(ro.w * 0.42) + 'px';
+    }
     think.classList.add('show');
   }
 
