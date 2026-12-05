@@ -148,7 +148,7 @@
     const poseLean = body.pose === 'lean' ? 0.14 : (body.pose === 'walk' ? 0.06 : 0);
     const lean = poseLean + body.lean * 0.22;
     const drop = body.pose === 'sit' ? 70 : body.crouch * 70;
-    const swayX = Math.sin(t * 0.7) * body.sway * 6;
+    const swayX = Math.sin(t * 0.7) * (0.6 + body.sway * 6);
     ctx.translate(swayX, drop);
     ctx.rotate(lean);
 
