@@ -147,6 +147,6 @@
     showThink('я здесь. тело дышит. жду тебя.');
   } else {
     const last = history.filter(function (h) { return h.role === 'assistant'; }).pop();
-    if (last) { const o = parse(last.content); if (o.think) { think.textContent = '💭 ' + o.think; think.classList.add('show'); } }
+    if (last) { const o = parse(last.content); if (o.think) showThink(o.think); }
   }
 })();
