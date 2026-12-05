@@ -72,13 +72,20 @@
     return { say: reply };
   }
 
-  const log = $('#log'), input = $('#input'), think = $('#think'), say = $('#say');
+  const log = $('#log'), input = $('#input'), think = $('#think');
 
   function addLine(who, text) {
     const d = document.createElement('div');
     d.className = 'line ' + who;
     d.textContent = (who === 'me' ? '🧑 ' : who === 'ask' ? '❓ ' : '🟢 ') + text;
     log.appendChild(d); log.scrollTop = log.scrollHeight;
+  }
+
+  /* мысль — над головой, на заднем плане */
+  function showThink(text) {
+    think.textContent = '💭 ' + text;
+    if (window.__headY) think.style.top = Math.max(56, window.__headY - 78) + 'px';
+    think.classList.add('show');
   }
 
   function apply(obj) {
