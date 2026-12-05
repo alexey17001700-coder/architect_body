@@ -197,6 +197,9 @@
     /* глаза */
     drawEyes(headY, hx);
 
+    /* позиция головы на экране — чтобы мысли шли над ней */
+    window.__headY = baseY + (headY + drop) * scale * pulse;
+
     ctx.restore();
   }
 
