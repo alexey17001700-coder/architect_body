@@ -226,6 +226,7 @@
     /* ходьба: меняем цель положения, тело плавно догоняет */
     if (Math.abs(body.walk) > 0.02) {
       target.x = Math.max(0.06, Math.min(0.94, target.x + body.walk * 0.004));
+      facing = body.walk > 0 ? 1 : -1;   /* тело поворачивается туда, куда идёт */
     }
     ease();
     draw();
