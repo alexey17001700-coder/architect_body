@@ -378,6 +378,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
     drawRoom();
+    drawLight();
 
     const bx = body.x * W;
     const floorY = F.floorY;
