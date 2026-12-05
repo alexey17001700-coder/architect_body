@@ -1166,8 +1166,18 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       ctx.font = (isFocus || inHand ? size * 1.15 : size) + 'px serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus || inHand ? 1 : (on ? 0.6 : 0.15)) + ')';
-      ctx.shadowBlur = isFocus || inHand ? 30 : (on ? 20 : 6);
+      ctx.shadowBlur = isFocus || inHand ? 30 : (on ? 20 : 10);
       ctx.fillText(it.emoji, p.x, p.y);
+      /* контур — ярко вспыхивает, когда он смотрит именно на этот предмет */
+      if (isFocus) {
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = 'hsla(' + it.hue + ',100%,65%,1)';
+        ctx.strokeStyle = 'hsla(' + it.hue + ',100%,74%,0.95)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, size * 0.80, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     });
   }
