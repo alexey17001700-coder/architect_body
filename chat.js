@@ -113,7 +113,8 @@
   /* мысль — над головой, на заднем плане */
   function showThink(text) {
     think.textContent = '💭 ' + text;
-    if (window.__headY) think.style.top = Math.max(56, window.__headY - 78) + 'px';
+    const ro = window.roomOffset ? window.roomOffset() : { x: 0, y: 0 };
+if (window.__headY) think.style.top = Math.max(56, window.__headY + ro.y - 78) + 'px';
     think.classList.add('show');
   }
 
