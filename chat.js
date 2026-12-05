@@ -162,18 +162,28 @@
     log.appendChild(d); log.scrollTop = log.scrollHeight;
   }
 
-  /* мысль — над головой, на заднем плане */
+  /* мысли — строками под комнатой (под полом) */
+  const thinkLines = [];
   function showThink(text) {
-    think.textContent = '💭 ' + text;
-    const ro = window.roomOffset ? window.roomOffset() : { x: 0, y: 0, w: 0 };
-    if (window.__headY) think.style.top = Math.max(window.innerHeight * 0.45, window.__headY + ro.y - 78) + 'px';
-    /* держим мысли ВНУТРИ комнаты: прижимаем к правой стене, а не к краю экрана */
-    if (ro.w) {
-      const rightGap = Math.max(8, window.innerWidth - (ro.x + ro.w) + 8);
-      think.style.right = rightGap + 'px';
-      think.style.maxWidth = Math.round(ro.w * 0.42) + 'px';
+    const ro = window.roomOffset ? window.roomOffset() : null;
+    if (ro && ro.h) {
+      think.style.top = Math.round(ro.y + ro.h + 6) + 'px';
+      think.style.left = Math.round(ro.x + 8) + 'px';
+      think.style.right = 'auto';
+      think.style.width = Math.round(ro.w - 16) + 'px';
+      const avail = window.innerHeight - (ro.y + ro.h) - 92;
+      think.style.maxHeight = Math.max(54, avail) + 'px';
     }
-    think.classList.add('show');
+    thinkLines.push(text);
+    while (thinkLines.length > 10) thinkLines.shift();
+    think.innerHTML = '';
+    thinkLines.forEach(function (t) {
+      const d = document.createElement('div');
+      d.className = 'tl';
+      d.textContent = '💭 ' + t;
+      think.appendChild(d);
+    });
+    think.scrollTop = think.scrollHeight;
   }
 
   function apply(obj) {
