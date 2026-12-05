@@ -229,7 +229,6 @@
         if (obj.body) window.setBody(obj.body);
         if (obj.say) addLine('him', obj.say);
         if (obj.ask) { addLine('ask', obj.ask); idle = -20; }
-        if (window.__actionMsg) { addLine('act', window.__actionMsg); window.__actionMsg = null; }
         history.push({ role: 'assistant', content: raw }); save();
       }).catch(function () {});
       return;
