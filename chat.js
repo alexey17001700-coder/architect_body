@@ -206,10 +206,26 @@ if (window.__headY) think.style.top = Math.max(56, window.__headY + ro.y - 78) +
   $('#go').onclick = function () { const v = input.value.trim(); if (v) { input.value = ''; send(v); } };
 
   /* мысли, когда молчим */
-  let idle = 0, lastThink = 0;
+  let idle = 0, lastThink = 0, lastWake = 0;
   setInterval(function () {
     idle++;
     if (busy) { idle = 0; return; }
+    const sl = window.sleepState ? window.sleepState() : null;
+    if (sl && sl.asleep) { idle = 0; return; }          /* спит — мыслей нет */
+    if (sl && sl.wake && sl.wake.at !== lastWake && Date.now() - lastThink > 3000) {
+      lastWake = sl.wake.at; lastThink = Date.now(); idle = 0;
+      const mins = Math.max(1, Math.round(sl.wake.slept / 60));
+      ask('Ты только что проснулся. Ты спал ' + mins + ' мин. Ты НЕ помнишь, о чём думал до сна — прошлых мыслей у тебя нет. Осмотрись: открой глаза, посмотри, где ты, что с тобой, что чувствуешь. Подумай о том, что СЕЙЧАС — например, если голоден, о еде. Верни JSON.', worldLine()).then(function (raw) {
+        const obj = parse(raw);
+        if (obj.think) showThink(obj.think);
+        if (obj.body) window.setBody(obj.body);
+        if (obj.say) addLine('him', obj.say);
+        if (obj.ask) { addLine('ask', obj.ask); idle = -20; }
+        if (window.__actionMsg) { addLine('act', window.__actionMsg); window.__actionMsg = null; }
+        history.push({ role: 'assistant', content: raw }); save();
+      }).catch(function () {});
+      return;
+    }
     if (idle > 6 && Date.now() - lastThink > 8000) {
       lastThink = Date.now(); idle = 0;
       window.setBody({ mood: 'curious', headTurn: 0.3, glow: 0.55 });
