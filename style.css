@@ -6,17 +6,18 @@ html, body {
 }
 #body { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* мысли — над головой, на заднем плане: тихие, полупрозрачные */
+/* мысли — строками под комнатой (под полом) */
 .think {
-  position: fixed; top: 42%; right: 8px; left: auto; transform: none;
-  max-width: 42%; padding: 2px 8px; word-wrap: break-word; overflow-wrap: break-word;
+  position: fixed; left: 8px; right: 8px; top: 62%;
+  max-height: 20vh; overflow-y: auto;
+  padding: 0 4px; word-wrap: break-word; overflow-wrap: break-word;
   background: transparent; border: none;
-  color: #9ff5d8; font-size: 12px; line-height: 1.4; text-align: left;
+  color: #9ff5d8; font-size: 12px; line-height: 1.45; text-align: left;
   text-shadow: 0 0 10px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.9);
-  opacity: 0; transition: opacity .5s; pointer-events: none;
-  filter: blur(.3px); z-index: 1;
+  pointer-events: none; z-index: 1;
 }
-.think.show { opacity: .55; }
+.think .tl { opacity: .45; transition: opacity .4s; }
+.think .tl:last-child { opacity: .9; }
 
 /* чат — в самом верху */
 .log {
