@@ -379,9 +379,10 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.translate(swayX, 0);
     ctx.rotate(lean);
     /* ФИЗИКА: упал — тело заваливается на бок и оседает на пол */
-    if (body.fall > 0.01) {
-      ctx.translate(0, body.fall * hipAbove * 0.55);
-      ctx.rotate(body.fall * 1.35);
+    const down = Math.max(body.fall, body.lie || 0);
+    if (down > 0.01) {
+      ctx.translate(0, down * hipAbove * 0.55);
+      ctx.rotate(down * 1.35);
     }
 
     const light = 52 + body.energy * 22;
