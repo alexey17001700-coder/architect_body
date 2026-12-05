@@ -33,8 +33,15 @@
   const save = function () { try { localStorage.setItem('archHistory', JSON.stringify(history.slice(-40))); } catch (e) {} };
   function keys() { try { return JSON.parse(localStorage.getItem('shtabUserKeys') || '{}'); } catch (e) { return {}; } }
 
-  async function ask(text) {
-    const msgs = [{ role: 'system', content: SEED }].concat(history).concat([{ role: 'user', content: text }]);
+  function worldLine() {
+    const vis = window.visibleItems ? window.visibleItems() : [];
+    if (!vis.length) return '[ТВОЙ ВЗГЛЯД: рядом ничего не видно. Пусто.]';
+    return '[ТЫ ВИДИШЬ РЯДОМ: ' + vis.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']';
+  }
+
+  async function ask(text, extra) {
+    const content = extra ? (extra + '\n\n' + text) : text;
+    const msgs = [{ role: 'system', content: SEED }].concat(history).concat([{ role: 'user', content: content }]);
     const k = keys();
     const res = await fetch(PROXY, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
