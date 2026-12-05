@@ -158,6 +158,7 @@ if (window.__headY) think.style.top = Math.max(56, window.__headY + ro.y - 78) +
     if (obj.take) act.take = obj.take;
     if (obj.hand !== undefined) act.hand = obj.hand;
     if (obj.put) act.put = obj.put;
+    if (obj.eat) act.eat = obj.eat;
     if (Object.keys(act).length) window.setBody(act);
     if (obj.think) showThink(obj.think);
     if (obj.say) addLine('him', obj.say);
