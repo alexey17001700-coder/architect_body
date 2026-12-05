@@ -573,6 +573,111 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.restore();
   }
 
+  /* цветок в горшке на подоконнике */
+  function drawFlower(cx, baseY) {
+    const s = Math.max(0.6, Math.min(W, H) / 900);
+    ctx.save();
+    /* горшок */
+    ctx.fillStyle = 'rgba(200,140,90,0.55)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 9 * s, baseY - 14 * s);
+    ctx.lineTo(cx + 9 * s, baseY - 14 * s);
+    ctx.lineTo(cx + 7 * s, baseY);
+    ctx.lineTo(cx - 7 * s, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(220,170,120,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    /* стебель */
+    ctx.strokeStyle = 'rgba(90,200,120,0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY - 14 * s);
+    ctx.lineTo(cx, baseY - 30 * s);
+    ctx.stroke();
+    /* листья */
+    ctx.fillStyle = 'rgba(90,200,120,0.7)';
+    ctx.beginPath();
+    ctx.ellipse(cx - 7 * s, baseY - 22 * s, 6 * s, 3 * s, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(cx + 7 * s, baseY - 25 * s, 6 * s, 3 * s, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    /* цветок */
+    ctx.fillStyle = 'rgba(255,120,150,0.85)';
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * 4 * s, baseY - 30 * s + Math.sin(a) * 4 * s, 3.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,220,120,0.95)';
+    ctx.beginPath(); ctx.arc(cx, baseY - 30 * s, 2.6 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  /* === СВЕТ В КОМНАТЕ ===
+     Свет в комнате не включён — её освещает только то, что идёт из окна:
+     солнце днём, луна ночью, серый свет в облака. Как в реальном мире. */
+  function lightInfo() {
+    const tw = window.saratovTime ? window.saratovTime() : { h: 12, word: 'день' };
+    const ww = window.saratovWeather || {};
+    const kind = ww.ok ? ww.kind : '';
+    const overcast = (kind === 'облачно' || kind === 'дождь' || kind === 'ливень'
+      || kind === 'снег' || kind === 'снегопад' || kind === 'гроза' || kind === 'морось' || kind === 'туман');
+    let col, power;
+    if (tw.word === 'ночь') {
+      col = [170, 195, 255]; power = overcast ? 0.10 : 0.20;   /* луна */
+    } else if (tw.word === 'утро' || tw.word === 'вечер') {
+      col = [255, 170, 110]; power = overcast ? 0.14 : 0.30;   /* заря */
+    } else {
+      col = [255, 235, 180]; power = overcast ? 0.16 : 0.38;   /* солнце */
+    }
+    return { col: col, power: power, overcast: overcast };
+  }
+
+  function drawLight() {
+    const w = F.window, sl = F.sill;
+    if (!w) return;
+    const L = lightInfo();
+    const c = L.col, p = L.power;
+    const floorY = F.floorY;
+    const wb = w.y + w.h;
+
+    ctx.save();
+
+    /* мягкое свечение вокруг окна — свет выходит из проёма на стену */
+    const glow = ctx.createRadialGradient(
+      w.x + w.w / 2, w.y + w.h / 2, Math.min(w.w, w.h) * 0.3,
+      w.x + w.w / 2, w.y + w.h / 2, Math.max(W, H) * 0.55
+    );
+    glow.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (p * 0.55) + ')');
+    glow.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, floorY);
+
+    /* световое пятно на полу — свет из окна падает вперёд и расширяется */
+    const spread = w.w * 0.55;
+    const beam = ctx.createLinearGradient(0, wb, 0, floorY);
+    beam.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (p * 0.42) + ')');
+    beam.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (p * 0.10) + ')');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(w.x, wb);
+    ctx.lineTo(w.x + w.w, wb);
+    ctx.lineTo(w.x + w.w + spread, floorY);
+    ctx.lineTo(w.x - spread, floorY);
+    ctx.closePath();
+    ctx.fill();
+
+    /* лёгкая тень от подоконника — сразу под ним темнее */
+    if (sl) {
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillRect(sl.x, sl.y + sl.h, sl.w, Math.max(4, sl.h * 0.6));
+    }
+
+    ctx.restore();
+  }
+
   function drawRoom() {
     const floorY = F.floorY;
     ctx.fillStyle = '#050a10';
