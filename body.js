@@ -147,11 +147,12 @@
   /* дотягивается ли рука до предмета — он должен видеть свою руку */
   function reachWord(t) {
     const p = thingPos(t);
-    const h = window.__hand || { x: W / 2, y: H / 2 };
+    /* считаем от тела (плеча), а не от опущенной кисти: человек, когда тянется, поднимает руку */
+    const h = window.__body || { x: W / 2, y: H * 0.75 };
     const d = Math.sqrt((p.x - h.x) * (p.x - h.x) + (p.y - h.y) * (p.y - h.y));
     const u = d / (F.bh || 1);
-    if (u < 0.60) return 'дотянешься';
-    if (u < 1.00) return 'почти дотянешься';
+    if (u < 1.10) return 'дотянешься';
+    if (u < 1.90) return 'почти дотянешься';
     return 'не дотянешься — надо подойти';
   }
   window.reachWord = reachWord;
