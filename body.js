@@ -388,7 +388,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     if (vitals.asleep) {
       vitals.slept += dt;
       vitals.rest = Math.min(1, vitals.rest + dt / (20 * 60));   /* во сне бодрость растёт быстрее */
-      if (vitals.rest >= 0.995) {                 /* выспался — просыпается */
+      if (vitals.rest >= 0.995 && vitals.slept > 240) {   /* выспался И поспал хотя бы 4 минуты */
         vitals.asleep = false;
         vitals.drowsy = 0;
         body.eyes = 0;
