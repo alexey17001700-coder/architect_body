@@ -1143,7 +1143,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       ctx.font = (isFocus || inHand ? size * 1.15 : size) + 'px serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus || inHand ? 1 : (on ? 0.6 : 0.15)) + ')';
-      ctx.shadowBlur = isFocus || inHand ? 26 : (on ? 14 : 4);
+      ctx.shadowBlur = isFocus || inHand ? 30 : (on ? 20 : 6);
       ctx.fillText(it.emoji, p.x, p.y);
       ctx.restore();
     });
