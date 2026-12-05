@@ -283,7 +283,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     cv.width = CW * DPR; cv.height = CH * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     /* один масштаб на обе оси — пропорции комнаты не ломаются */
-    const s = Math.min(CW / ROOM_W, CH / ROOM_H);
+    const s = Math.min(CW / ROOM_W, CH / ROOM_H) * 0.90;   /* комната меньше экрана — видны её границы */
     W = ROOM_W * s; H = ROOM_H * s;
     OX = (CW - W) / 2; OY = (CH - H) / 2;
   }
