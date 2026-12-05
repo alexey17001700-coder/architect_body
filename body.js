@@ -789,6 +789,13 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
 
     /* стол */
     const tx = F.tableX, tblW = F.tableW, ty = F.tableTop;
+    /* тень стола на полу — он стоит, а не висит */
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.beginPath();
+    ctx.ellipse(tx + tblW / 2, floorY + 2, tblW * 0.55, Math.max(4, F.bh * 0.035), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     ctx.fillStyle = 'rgba(120,190,255,0.10)';
     ctx.fillRect(tx, ty, tblW, 8);
     ctx.strokeStyle = 'rgba(140,210,255,0.35)';
