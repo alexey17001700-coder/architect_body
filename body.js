@@ -99,10 +99,14 @@
     const hipY = -150, neckY = -270 - breath, headY = neckY - 40;
     const shY = neckY + 14;
 
-    /* ноги */
+    /* ноги — шаг плавный, ноги поднимаются по циклу */
+    const wk = body.walk;
+    const ph = t * (2 + wk * 6);
+    const liftL = Math.max(0, Math.sin(ph)) * wk * 24;
+    const liftR = Math.max(0, Math.sin(ph + Math.PI)) * wk * 24;
     ctx.beginPath();
-    ctx.moveTo(0, hipY); ctx.lineTo(-24, -70); ctx.lineTo(-28, 0);
-    ctx.moveTo(0, hipY); ctx.lineTo(24, -70); ctx.lineTo(28, 0);
+    ctx.moveTo(0, hipY); ctx.lineTo(-24, -70 - liftL * 0.5); ctx.lineTo(-28, -liftL);
+    ctx.moveTo(0, hipY); ctx.lineTo(24, -70 - liftR * 0.5); ctx.lineTo(28, -liftR);
     ctx.stroke();
 
     /* туловище */
