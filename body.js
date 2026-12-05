@@ -174,17 +174,16 @@
     ctx.stroke();
   }
 
-  function drawEyes(headY) {
+  function drawEyes(headY, hx) {
     const ox = { left: -9, right: 9, center: 0, up: 0, down: 0 };
     const oy = { left: 0, right: 0, center: 0, up: -6, down: 6 };
-    const dx = ox[body.look] || 0;
-    const dy = oy[body.look] || 0;
-    const tilt = body.headTilt * 8;
+    const dx = (ox[body.look] || 0) + body.lookX * 10;
+    const dy = (oy[body.look] || 0) + body.lookY * 8;
     ctx.fillStyle = 'hsl(' + body.hue + ',95%,88%)';
     ctx.shadowBlur = 10;
     [-13, 13].forEach(function (ex) {
       ctx.beginPath();
-      ctx.arc(ex + dx, headY - 4 + dy + tilt, 5, 0, Math.PI * 2);
+      ctx.arc(hx + ex + dx, headY - 4 + dy, 5, 0, Math.PI * 2);
       ctx.fill();
     });
   }
