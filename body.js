@@ -697,13 +697,42 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
 
   function drawRoom() {
     const floorY = F.floorY;
+    const ceilY = ROOM.wallTop * H;          /* потолок */
+    /* потолок */
+    ctx.fillStyle = '#03070c';
+    ctx.fillRect(0, 0, W, ceilY);
+    /* стена — от потолка до пола */
     ctx.fillStyle = '#050a10';
-    ctx.fillRect(0, 0, W, floorY);
+    ctx.fillRect(0, ceilY, W, floorY - ceilY);
+    /* обои — тонкие вертикальные полосы, чтобы стена не была плоской */
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, ceilY, W, floorY - ceilY); ctx.clip();
+    ctx.strokeStyle = 'rgba(120,200,255,0.035)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += Math.max(18, W * 0.035)) {
+      ctx.beginPath(); ctx.moveTo(x, ceilY); ctx.lineTo(x, floorY); ctx.stroke();
+    }
+    ctx.restore();
+    /* стык потолка и стены */
+    ctx.strokeStyle = 'rgba(120,200,255,0.14)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, ceilY); ctx.lineTo(W, ceilY); ctx.stroke();
+    /* пол */
     ctx.fillStyle = '#070d14';
     ctx.fillRect(0, floorY, W, H - floorY);
+    /* плинтус — полоса у пола */
+    const plinth = Math.max(6, H * 0.016);
+    ctx.fillStyle = 'rgba(120,190,255,0.10)';
+    ctx.fillRect(0, floorY - plinth, W, plinth);
+    ctx.strokeStyle = 'rgba(140,210,255,0.30)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(0, floorY - plinth, W, plinth);
+    /* линия пола */
     ctx.strokeStyle = 'rgba(120,200,255,0.18)';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
+    /* дверь — справа, в стене */
+    drawDoor(floorY, ceilY);
 
     /* окно — за ним небо по реальному времени Саратова: ночь темна, день светел */
     const w = F.window;
