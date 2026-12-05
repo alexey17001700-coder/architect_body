@@ -107,6 +107,10 @@
     parts.push('[ТЫ ПОВЁРНУТ ' + (window.getFacing && window.getFacing() < 0 ? 'ВЛЕВО' : 'ВПРАВО') + ': то, что позади, ты не видишь]');
     if (st.hand) { const hi = window.findItem ? window.findItem(st.hand) : null; parts.push('[В ТВОЕЙ ПРАВОЙ РУКЕ: ' + (hi ? hi.emoji + ' ' + hi.name : st.hand) + ' — ты держишь это]'); }
     else { parts.push('[В ТВОЕЙ РУКЕ ПУСТО: ты ничего не держишь]'); }
+    const bk = window.findItem ? window.findItem('book') : null;
+    if (bk && bk.notes && bk.notes.length) {
+      parts.push('[В КНИГЕ НАПИСАНО (твои заметки, их видит Илья): ' + bk.notes.map(function (n) { return '«' + n.t + '»'; }).join('; ') + ']');
+    }
     if (window.__fallen) parts.push('[ТЫ УПАЛ и лежишь на полу: чтобы встать, поставь lean:0, crouch:0, fall:0]');
     if (vis.length) {
       const rw = window.reachWord || function () { return ''; };
