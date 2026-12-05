@@ -766,6 +766,10 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.strokeStyle = 'rgba(120,200,255,0.18)';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
+    /* границы комнаты — видно, где она кончается */
+    ctx.strokeStyle = 'rgba(120,200,255,0.22)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, 0, W, H);
     /* дверь — справа, в стене */
     drawDoor(floorY, ceilY);
 
