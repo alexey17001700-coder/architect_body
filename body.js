@@ -34,6 +34,11 @@
   };
   window.bodyState = body;
 
+  /* === ХАРАКТЕРИСТИКИ: здоровье, сытость, бодрость ===
+     Меняются от РЕАЛЬНОГО времени (не от кадров) и пополняются действиями. */
+  const vitals = { food: 0.85, rest: 0.85, hp: 1, last: Date.now(), lying: 0 };
+  window.vitals = vitals;
+
   /* === ПРЕДМЕТЫ: лежат там, где им положено по назначению === */
   const world = [
     { id: 'cup',    name: 'чашка',    emoji: '☕', place: 'table', x: 0.72, y: 0, hue:  30, seen: false, bias: Math.random() * 14 },
