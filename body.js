@@ -346,7 +346,13 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       }
     });
     ease();
-    draw();
+    try {
+      draw();
+    } catch (e) {
+      const el = document.getElementById('err');
+      if (el) { el.style.display = 'block'; el.textContent = 'ОШИБКА РИСОВАНИЯ: ' + e.message; }
+      return;   /* не крутим дальше — иначе ошибка каждую секунду */
+    }
     requestAnimationFrame(loop);
   }
 
