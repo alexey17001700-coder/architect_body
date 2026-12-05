@@ -74,6 +74,7 @@
     }
     parts.push('[ТЫ: ' + (st.sit > 0.5 ? 'сидишь' : 'стоишь') + ', ' + (st.x < 0.35 ? 'слева в комнате' : st.x > 0.65 ? 'справа в комнате' : 'по центру комнаты') + ']');
     if (window.saratovTime) { const t = window.saratovTime(); parts.push('[ВРЕМЯ СЕЙЧАС: ' + (t.h < 10 ? '0' : '') + t.h + ':' + (t.m < 10 ? '0' : '') + t.m + ' — ' + t.word + ']'); }
+    if (window.saratovWeatherWord) parts.push('[ЗА ОКНОМ (Саратов): ' + window.saratovWeatherWord() + ']');
     if (window.__actionMsg) { parts.push('[РЕЗУЛЬТАТ ТВОЕГО ДЕЙСТВИЯ: ' + window.__actionMsg + ']'); window.__actionMsg = null; }
     return parts.join('\n');
   }
