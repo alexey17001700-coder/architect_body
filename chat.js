@@ -50,6 +50,19 @@
   const save = function () { try { localStorage.setItem('archHistory', JSON.stringify(history.slice(-40))); } catch (e) {} };
   function keys() { try { return JSON.parse(localStorage.getItem('shtabUserKeys') || '{}'); } catch (e) { return {}; } }
 
+  function armWord(a) {
+    if (!a || !a.length) return 'опущена';
+    const s = a[0], e = a[1] || 0;
+    const sw = s < 20 ? 'опущена' : s < 70 ? 'чуть в сторону' : s < 110 ? 'в сторону' : s < 150 ? 'поднята' : 'поднята вверх';
+    return sw + (e > 45 ? ', согнута в локте' : '');
+  }
+  function lookWord(x, y) {
+    x = x || 0; y = y || 0;
+    const h = x < -0.25 ? 'влево' : x > 0.25 ? 'вправо' : 'прямо';
+    const v = y < -0.25 ? 'вверх' : y > 0.25 ? 'вниз' : '';
+    return (v ? v + ' и ' : '') + h;
+  }
+
   function worldLine() {
     const vis = window.visibleItems ? window.visibleItems() : [];
     const foc = window.focusItem ? window.focusItem() : null;
