@@ -208,8 +208,9 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     const it = findItem(body.hand);
     if (it) {
       const p = window.__hand || { x: W / 2, y: H / 2 };
-      it.place = 'free'; it.x = p.x / W; it.y = p.y / H;
-      window.__actionMsg = 'ОТПУСТИЛ: ' + it.emoji + ' ' + it.name + ' — остался там, где рука.';
+      it.place = 'free';
+      it.px = p.x; it.py = p.y; it.vx = 0; it.vy = 0;
+      window.__actionMsg = 'ОТПУСТИЛ: ' + it.emoji + ' ' + it.name + ' — падает вниз, на пол или на стол.';
     }
     body.hand = null;
   }
