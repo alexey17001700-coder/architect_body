@@ -204,7 +204,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   }
   window.findItem = findItem;
 
-  const IDS = 'cup, book, candle, plant, ball';
+  const IDS = 'cup, book, candle, plant, ball, bread';
 
   function takeItem(id) {
     const it = findItem(id);
