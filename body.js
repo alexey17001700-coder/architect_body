@@ -604,15 +604,15 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.strokeRect(mi.x, mi.y, mi.w, mi.h);
 
     /* стол */
-    const tx = F.tableX, tw = F.tableW, ty = F.tableTop;
+    const tx = F.tableX, tblW = F.tableW, ty = F.tableTop;
     ctx.fillStyle = 'rgba(120,190,255,0.10)';
-    ctx.fillRect(tx, ty, tw, 8);
+    ctx.fillRect(tx, ty, tblW, 8);
     ctx.strokeStyle = 'rgba(140,210,255,0.35)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(tx, ty, tw, 8);
+    ctx.strokeRect(tx, ty, tblW, 8);
     ctx.beginPath();
     ctx.moveTo(tx + 8, ty + 8); ctx.lineTo(tx + 8, floorY);
-    ctx.moveTo(tx + tw - 8, ty + 8); ctx.lineTo(tx + tw - 8, floorY);
+    ctx.moveTo(tx + tblW - 8, ty + 8); ctx.lineTo(tx + tblW - 8, floorY);
     ctx.stroke();
 
     /* стул — осязаемый: на него можно сесть */
