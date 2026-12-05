@@ -77,7 +77,7 @@
   function addLine(who, text) {
     const d = document.createElement('div');
     d.className = 'line ' + who;
-    d.textContent = (who === 'me' ? '🧑 ' : '🟢 ') + text;
+    d.textContent = (who === 'me' ? '🧑 ' : who === 'ask' ? '❓ ' : '🟢 ') + text;
     log.appendChild(d); log.scrollTop = log.scrollHeight;
   }
 
