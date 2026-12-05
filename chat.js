@@ -197,6 +197,7 @@
     if (obj.hand !== undefined) act.hand = obj.hand;
     if (obj.put) act.put = obj.put;
     if (obj.eat) act.eat = obj.eat;
+    if (obj.note) act.note = obj.note;
     if (Object.keys(act).length) window.setBody(act);
     if (obj.think) showThink(obj.think);
     if (obj.say) addLine('him', obj.say);
