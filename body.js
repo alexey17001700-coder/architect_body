@@ -971,6 +971,16 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       const a = inHand ? 1 : (isFocus ? 1 : (on ? 0.75 : (it.seen ? 0.32 : 0.10)));
       ctx.save();
       ctx.globalAlpha = a;
+      /* тень под предметом — он лежит на поверхности, а не висит в воздухе */
+      if (!inHand) {
+        ctx.save();
+        ctx.globalAlpha = a * 0.45;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + size * 0.40, size * 0.30, size * 0.09, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
       ctx.font = (isFocus || inHand ? size * 1.15 : size) + 'px serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.shadowColor = 'hsla(' + it.hue + ',95%,60%,' + (isFocus || inHand ? 1 : (on ? 0.6 : 0.15)) + ')';
