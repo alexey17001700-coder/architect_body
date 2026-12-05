@@ -73,7 +73,11 @@
     F.window = { x: W * 0.26, y: winBottom - winH, w: winW, h: winH };
     F.sill = { x: F.window.x - winW * 0.06, y: winBottom, w: winW * 1.12, h: Math.max(6, wallH * 0.018) };
     F.reveal = Math.max(6, wallH * 0.02);    /* глубина откоса — окно утоплено в стене */
-    F.mirror = { x: W * 0.08, y: H * 0.20, w: W * 0.12, h: H * 0.16 };
+    /* зеркало — на уровне глаз, чтобы он видел в нём себя */
+    const mirH = wallH * 0.30;
+    const eyeY = floorY - bh * 0.92;
+    F.mirror = { x: W * 0.06, y: eyeY - mirH * 0.5, w: W * 0.13, h: mirH };
+    F.eyeY = eyeY;
 /* часы на стене — справа от окна, свободное место */
 F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     return scale;
