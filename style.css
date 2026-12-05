@@ -11,7 +11,7 @@ html, body {
   position: fixed; top: 42%; right: 8px; left: auto; transform: none;
   max-width: 42%; padding: 2px 8px; word-wrap: break-word; overflow-wrap: break-word;
   background: transparent; border: none;
-  color: #9ff5d8; font-size: 12px; line-height: 1.4; text-align: right;
+  color: #9ff5d8; font-size: 12px; line-height: 1.4; text-align: left;
   text-shadow: 0 0 10px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.9);
   opacity: 0; transition: opacity .5s; pointer-events: none;
   filter: blur(.3px); z-index: 1;
