@@ -106,6 +106,9 @@
     g.addColorStop(1, 'hsla(0,0%,0%,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
+    /* предметы мира — бледные, пока не попали во взгляд */
+    drawWorld();
+
     /* дыхание и пульс */
     const breath = Math.sin(t * (0.5 + body.breath * 1.4)) * (3 + body.breath * 9);
     const pulse = 1 + Math.sin(t * (1.4 + body.heartbeat * 3.2)) * (0.02 + body.heartbeat * 0.05);
