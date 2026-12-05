@@ -92,7 +92,7 @@
   setInterval(function () {
     idle++;
     if (busy) { idle = 0; return; }
-    if (idle > 12 && Date.now() - lastThink > 15000) {
+    if (idle > 6 && Date.now() - lastThink > 8000) {
       lastThink = Date.now(); idle = 0;
       ask('Помолчи немного. Подумай о своём — о том, что сейчас в тебе. Коротко. Верни JSON.').then(function (raw) {
         const obj = parse(raw);
