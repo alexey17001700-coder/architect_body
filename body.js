@@ -220,10 +220,15 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     if (!it) { window.__actionMsg = 'НЕ НАЙДЕНО: «' + o.id + '». Доступные id: ' + IDS + '.'; return; }
     const p = window.__hand || { x: W / 2, y: H / 2 };
     it.place = 'free';
-    it.x = (typeof o.x === 'number') ? o.x : p.x / W;
-    it.y = (typeof o.y === 'number') ? o.y : p.y / H;
+    it.px = p.x; it.py = p.y; it.vx = 0; it.vy = 0;
+    if (typeof o.x === 'number' && typeof o.y === 'number') {
+      /* бросок в точку: импульс в сторону цели, дальше — гравитация */
+      const tx = o.x * W, ty = o.y * H;
+      it.vx = (tx - p.x) * 0.05;
+      it.vy = (ty - p.y) * 0.05 - 3;
+    }
     if (body.hand === it.id) body.hand = null;
-    window.__actionMsg = 'ПОЛОЖИЛ: ' + it.emoji + ' ' + it.name + ' — в точку (' + it.x.toFixed(2) + ', ' + it.y.toFixed(2) + ').';
+    window.__actionMsg = 'БРОСИЛ: ' + it.emoji + ' ' + it.name + ' — летит и падает. В воздухе он висеть не может.';
   }
 
   const target = JSON.parse(JSON.stringify(body));
