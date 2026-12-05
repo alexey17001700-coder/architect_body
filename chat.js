@@ -123,7 +123,7 @@
     }
     if (window.saratovTime) { const t = window.saratovTime(); parts.push('[ВРЕМЯ СЕЙЧАС: ' + (t.h < 10 ? '0' : '') + t.h + ':' + (t.m < 10 ? '0' : '') + t.m + ' — ' + t.word + ']'); }
     if (window.saratovWeatherWord) parts.push('[ЗА ОКНОМ (Саратов): ' + window.saratovWeatherWord() + ']');
-    if (window.saratovSleepWord) parts.push('[ТЫ ЧУВСТВУЕШЬ СЕБЯ: ' + window.saratovSleepWord() + ' — тело чувствует реальное время суток само]');
+    if (window.saratovSleepWord) parts.push('[ВРЕМЯ СУТОК: ' + window.saratovSleepWord() + ' — это только фон. Спать хочется НЕ от времени, а от бодрости: смотри строку «ТЫ ХОЧЕШЬ СПАТЬ»]');
     if (window.sleepDesireWord) parts.push('[ТЫ ХОЧЕШЬ СПАТЬ: ' + window.sleepDesireWord() + ']');
     if (window.vitalsWord) {
       const v = window.vitalsWord();
