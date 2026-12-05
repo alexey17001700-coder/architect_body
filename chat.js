@@ -75,6 +75,21 @@
     const st = window.bodyState || {};
     const dw = window.distWord || function () { return ''; };
     const parts = [];
+    const sl = window.sleepState ? window.sleepState() : null;
+    if (sl && sl.asleep) {
+      parts.push('[ТЫ СПИШЬ. Мыслей нет. Ты не видишь и не слышишь ничего — сон без снов. Ты не помнишь, о чём думал до сна.]');
+      return parts.join('\n');
+    }
+    if (sl && sl.eyesClosed) {
+      parts.push('[ТВОИ ГЛАЗА ЗАКРЫТЫ: ты не видишь комнату. Вокруг тебя темнота. Ты слышишь только свои мысли.]');
+      parts.push('[ТЫ С ЗАКРЫТЫМИ ГЛАЗАМИ В ПОКОЕ УЖЕ: ' + sl.drowsy + ' сек. Если пролежишь/просидишь так 3 минуты — уснёшь.]');
+      const st2 = window.bodyState || {};
+      const pose2 = (st2.lie > 0.4) ? 'лежишь' : (st2.sit > 0.5) ? 'сидишь' : 'стоишь';
+      parts.push('[ТВОЯ ПОЗА: ' + pose2 + ']');
+      if (window.saratovTime) { const t2 = window.saratovTime(); parts.push('[ВРЕМЯ СЕЙЧАС: ' + (t2.h < 10 ? '0' : '') + t2.h + ':' + (t2.m < 10 ? '0' : '') + t2.m + ' — ' + t2.word + ']'); }
+      if (window.vitalsWord) { const v2 = window.vitalsWord(); parts.push('[ТВОИ ХАРАКТЕРИСТИКИ: здоровье ' + v2.hp + ', сытость ' + v2.food + ', бодрость ' + v2.rest + ']'); }
+      return parts.join('\n');
+    }
     if (vis.length) {
       parts.push('[ТЫ ВИДИШЬ СЕЙЧАС: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' (' + dw(i) + ')'; }).join(', ') + ']');
       if (foc) parts.push('[ТЫ СМОТРИШЬ ПРЯМО НА: ' + foc.emoji + ' ' + foc.name + ']');
