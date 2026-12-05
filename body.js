@@ -278,6 +278,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       if (k === 'take') { takeItem(patch[k]); return; }
       if (k === 'put')  { putItem(patch[k]); return; }
       if (k === 'hand') { if (patch[k]) takeItem(patch[k]); else releaseItem(); return; }
+      if (k === 'eat')  { eatItem(patch[k]); return; }
       if (k in target) target[k] = patch[k];
     });
     if (typeof window.onBodyChange === 'function') window.onBodyChange(body);
