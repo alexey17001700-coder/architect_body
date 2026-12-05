@@ -35,8 +35,19 @@
 
   function worldLine() {
     const vis = window.visibleItems ? window.visibleItems() : [];
-    if (!vis.length) return '[ТВОЙ ВЗГЛЯД: рядом ничего не видно. Пусто.]';
-    return '[ТЫ ВИДИШЬ РЯДОМ: ' + vis.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']';
+    const foc = window.focusItem ? window.focusItem() : null;
+    const seen = window.seenItems ? window.seenItems() : [];
+    const parts = [];
+    if (vis.length) {
+      parts.push('[ТЫ ВИДИШЬ СЕЙЧАС (всё с той стороны, куда смотришь): ' + vis.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']');
+      if (foc) parts.push('[ТЫ СМОТРИШЬ КОНКРЕТНО НА: ' + foc.emoji + ' ' + foc.name + ']');
+    } else {
+      parts.push('[ТЫ СМОТРИШЬ В ПУСТОТУ: с этой стороны сейчас ничего нет.]');
+    }
+    if (seen.length) {
+      parts.push('[ТЫ ПОМНИШЬ, ЧТО ВИДЕЛ РАНЬШЕ: ' + seen.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ') + ']');
+    }
+    return parts.join('\n');
   }
 
   async function ask(text, extra) {
