@@ -90,8 +90,8 @@
 
   function apply(obj) {
     if (obj.body) window.setBody(obj.body);
-    if (obj.think) { think.textContent = '💭 ' + obj.think; think.classList.add('show'); }
-    if (obj.say) { say.textContent = obj.say; say.classList.add('show'); addLine('him', obj.say); }
+    if (obj.think) showThink(obj.think);
+    if (obj.say) addLine('him', obj.say);
   }
 
   let busy = false;
