@@ -100,7 +100,7 @@
     busy = true;
     addLine('me', text);
     history.push({ role: 'user', content: text });
-    think.textContent = '💭 думаю…'; think.classList.add('show');
+    showThink('думаю…');
     try {
       const raw = await ask(text, worldLine());
       const obj = parse(raw);
