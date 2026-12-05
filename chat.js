@@ -107,7 +107,7 @@
       history.push({ role: 'assistant', content: raw }); save();
       apply(obj);
     } catch (e) {
-      say.textContent = '⚠️ ' + e.message; say.classList.add('show');
+      addLine('him', '⚠️ ' + e.message);
     }
     busy = false;
   }
