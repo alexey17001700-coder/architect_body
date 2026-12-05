@@ -14,7 +14,8 @@ html, body {
   background: transparent; border: none;
   color: #9ff5d8; font-size: 12px; line-height: 1.45; text-align: left;
   text-shadow: 0 0 10px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.9);
-  pointer-events: none; z-index: 1;
+  pointer-events: auto; z-index: 1;
+  -webkit-overflow-scrolling: touch;
 }
 .think .tl { opacity: .45; transition: opacity .4s; }
 .think .tl:last-child { opacity: .9; }
