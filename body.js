@@ -203,7 +203,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   function takeItem(id) {
     const it = findItem(id);
     if (!it) { window.__actionMsg = 'НЕ НАЙДЕНО: «' + id + '». Доступные id: ' + IDS + '.'; return; }
-    if (body.fall > 0.4) { window.__actionMsg = 'ТЫ ЛЕЖИШЬ и не можешь взять: сначала встань — поставь lean:0, crouch:0, fall:0.'; return; }
+    if (body.fall > 0.4 || (body.lie || 0) > 0.4) { window.__actionMsg = 'ТЫ ЛЕЖИШЬ и не можешь взять: сначала встань — поставь lie:0, lean:0, crouch:0, fall:0.'; return; }
     if (body.hand === it.id) { window.__actionMsg = 'УЖЕ В РУКЕ: ' + it.emoji + ' ' + it.name + ' — он уже у тебя, брать снова не нужно.'; return; }
     /* чтобы взять — надо СМОТРЕТЬ на предмет: иначе не знаешь, где он и как далеко */
     const foc = focusItem();
