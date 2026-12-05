@@ -61,6 +61,12 @@
     }
     parts.push('[ТЫ ПОВЁРНУТ ' + (window.getFacing && window.getFacing() < 0 ? 'ВЛЕВО' : 'ВПРАВО') + ': то, что позади, ты не видишь]');
     if (st.hand) { const hi = window.findItem ? window.findItem(st.hand) : null; parts.push('[В ТВОЕЙ РУКЕ: ' + (hi ? hi.emoji + ' ' + hi.name : st.hand) + ' — ты держишь это]'); }
+    else { parts.push('[В ТВОЕЙ РУКЕ ПУСТО: ты ничего не держишь]'); }
+    if (window.__fallen) parts.push('[ТЫ УПАЛ и лежишь на полу: чтобы встать, поставь lean:0, crouch:0, fall:0]');
+    if (vis.length) {
+      const rw = window.reachWord || function () { return ''; };
+      parts.push('[ТВОЯ РУКА: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' — ' + rw(i); }).join('; ') + ']');
+    }
     parts.push('[ТЫ: ' + (st.sit > 0.5 ? 'сидишь' : 'стоишь') + ', ' + (st.x < 0.35 ? 'слева в комнате' : st.x > 0.65 ? 'справа в комнате' : 'по центру комнаты') + ']');
     if (window.__actionMsg) { parts.push('[РЕЗУЛЬТАТ ТВОЕГО ДЕЙСТВИЯ: ' + window.__actionMsg + ']'); window.__actionMsg = null; }
     return parts.join('\n');
