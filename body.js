@@ -379,8 +379,11 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   }
 
   function draw() {
-    ctx.clearRect(0, 0, W, H);
+    /* очищаем весь экран, затем сдвигаем систему координат на место комнаты */
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, CW, CH);
     const scale = layout();
+    ctx.setTransform(DPR, 0, 0, DPR, OX * DPR, OY * DPR);
     const m = MOOD[body.mood] || MOOD.calm;
     const hue = body.hue;
 
