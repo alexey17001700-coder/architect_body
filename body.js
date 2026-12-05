@@ -697,6 +697,39 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     ctx.restore();
   }
 
+  /* слабый конус взгляда: от глаз по направлению взгляда */
+  function drawGazeBeam(hx, headY, gz) {
+    const L = 820;
+    const half = 19 * Math.PI / 180;
+    const a = Math.atan2(gz.y, gz.x);
+    ctx.save();
+    const grd = ctx.createRadialGradient(hx, headY, 8, hx, headY, L);
+    grd.addColorStop(0, 'hsla(' + body.hue + ',95%,72%,0.20)');
+    grd.addColorStop(0.30, 'hsla(' + body.hue + ',95%,72%,0.06)');
+    grd.addColorStop(1, 'hsla(' + body.hue + ',95%,72%,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.moveTo(hx, headY);
+    ctx.arc(hx, headY, L, a - half, a + half);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* расстояния в комнате — в шагах (шаг ≈ 0.42 роста) */
+  window.roomInfo = function () {
+    const step = Math.max(1, F.bh * 0.42);
+    const bx = body.x * W;
+    const st = function (px) { return Math.round(Math.abs(px) / step * 10) / 10; };
+    return {
+      step: step,
+      left: st(bx),
+      right: st(W - bx),
+      window: st(F.window.x + F.window.w / 2 - bx),
+      table: st(F.tableX + F.tableW / 2 - bx)
+    };
+  };
+
   function drawRoom() {
     const floorY = F.floorY;
     const ceilY = ROOM.wallTop * H;          /* потолок */
