@@ -124,6 +124,9 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   window.getFacing = function () { return facing; };
 
   let wanderX = 0, wanderY = 0;
+  /* авто-подход: он ставит walkTo:"bread" — и идёт сам, пока не дойдёт.
+     Раньше walk был только скоростью: он не знал, когда остановиться, и проскакивал. */
+  let autoWalk = null;
 
   /* направление взгляда — единичный вектор в экранных координатах */
   function gazeVec() {
