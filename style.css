@@ -88,3 +88,22 @@ html, body {
   background: #200; color: #f88; font-size: 11px; line-height: 1.4;
   padding: 6px 8px; border-bottom: 1px solid #f55; word-break: break-word;
 }
+
+/* панель ручного управления характеристиками */
+.vctl {
+  display: none; position: fixed; left: 12px; right: 12px; bottom: 74px;
+  z-index: 8; padding: 12px 14px; border-radius: 14px;
+  background: rgba(4, 12, 14, .97); border: 1px solid rgba(159, 245, 216, .35);
+  color: #dff; font-size: 13px; box-shadow: 0 0 30px rgba(0, 0, 0, .8);
+}
+.vctl.open { display: block; }
+.vctl .vh { font-size: 12px; color: #9ff5d8; margin-bottom: 8px; font-weight: 600; }
+.vctl .vr { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.vctl .vl { flex: 1; white-space: nowrap; }
+.vctl .vv { min-width: 48px; text-align: right; color: #eafff6; font-weight: 600; }
+.vctl .vb, .vctl .vb2 {
+  padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(0, 255, 157, .35);
+  background: #061018; color: #9ff5d8; font-size: 14px; cursor: pointer; font-family: inherit;
+}
+.vctl .vb2 { font-size: 12px; padding: 7px 9px; }
+.vctl .vp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
