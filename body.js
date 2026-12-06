@@ -532,6 +532,95 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       })();
   };
 
+  /* === РУЧНОЕ УПРАВЛЕНИЕ ХАРАКТЕРИСТИКАМИ ===
+     Илья меняет их в любой момент. Изменение СРАЗУ уходит ему в следующий запрос. */
+  window.__manualVitals = null;
+  window.setVitals = function (patch, why) {
+    const names = { hp: 'здоровье', food: 'сытость', rest: 'бодрость' };
+    const changed = [];
+    ['hp', 'food', 'rest'].forEach(function (k) {
+      if (patch[k] === undefined) return;
+      const v = Math.max(0, Math.min(1, patch[k]));
+      vitals[k] = v;
+      changed.push(names[k] + ' ' + Math.round(v * 100) + '%');
+    });
+    if (patch.eyes !== undefined) {
+      body.eyes = patch.eyes; target.eyes = patch.eyes;
+      changed.push(patch.eyes > 0.5 ? 'глаза закрыты' : 'глаза открыты');
+    }
+    if (patch.lie !== undefined) {
+      body.lie = patch.lie; target.lie = patch.lie;
+      changed.push(patch.lie > 0.5 ? 'лежит на полу' : 'встал');
+    }
+    if (patch.rest !== undefined && patch.rest > 0.9) { vitals.asleep = false; vitals.drowsy = 0; }
+    if (!changed.length) return;
+    window.__manualVitals = (why ? why + ' — ' : '') + changed.join(', ');
+    if (window.showVitals) window.showVitals();
+  };
+
+  /* панель: кнопки − / + и быстрые действия */
+  let ctlEl = null, ctlOpen = false;
+  function refreshVitalsPanel() {
+    if (!ctlEl) return;
+    ['hp', 'food', 'rest'].forEach(function (k) {
+      const e = document.getElementById('vv_' + k);
+      if (e) e.textContent = Math.round((vitals[k] || 0) * 100) + '%';
+    });
+  }
+  window.buildVitalsPanel = function () {
+    if (!ctlEl) ctlEl = document.getElementById('vctl');
+    if (!ctlEl) return;
+    const row = function (key, icon, label) {
+      return '<div class="vr">' +
+        '<span class="vl">' + icon + ' ' + label + '</span>' +
+        '<button class="vb" data-k="' + key + '" data-d="-1">−</button>' +
+        '<b class="vv" id="vv_' + key + '">' + Math.round((vitals[key] || 0) * 100) + '%</b>' +
+        '<button class="vb" data-k="' + key + '" data-d="1">+</button>' +
+        '</div>';
+    };
+    ctlEl.innerHTML =
+      '<div class="vh">🎛 характеристики — меняй вручную, он узнает сразу</div>' +
+      row('hp', '❤️', 'здоровье') +
+      row('food', '🍞', 'сытость') +
+      row('rest', '😴', 'бодрость') +
+      '<div class="vp">' +
+        '<button class="vb2" data-p="feed">🍞 покормить</button>' +
+        '<button class="vb2" data-p="sleep">😴 уложить</button>' +
+        '<button class="vb2" data-p="wake">👁 разбудить</button>' +
+        '<button class="vb2" data-p="heal">❤️ вылечить</button>' +
+      '</div>';
+    ctlEl.querySelectorAll('.vb').forEach(function (b) {
+      b.onclick = function () {
+        const k = b.getAttribute('data-k'), d = parseInt(b.getAttribute('data-d'), 10);
+        const patch = {}; patch[k] = Math.max(0, Math.min(1, (vitals[k] || 0) + d * 0.1));
+        window.setVitals(patch, 'Илья подкрутил вручную');
+        refreshVitalsPanel();
+      };
+    });
+    ctlEl.querySelectorAll('.vb2').forEach(function (b) {
+      b.onclick = function () {
+        const p = b.getAttribute('data-p');
+        if (p === 'feed')  window.setVitals({ food: 1 }, 'Илья покормил тебя');
+        if (p === 'sleep') window.setVitals({ rest: 0.05, eyes: 1 }, 'Илья уложил тебя спать');
+        if (p === 'wake')  window.setVitals({ rest: 1, eyes: 0 }, 'Илья разбудил тебя — ты выспался');
+        if (p === 'heal')  window.setVitals({ hp: 1 }, 'Илья вылечил тебя');
+        refreshVitalsPanel();
+      };
+    });
+  };
+  window.toggleVitalsPanel = function () {
+    if (!ctlEl) ctlEl = document.getElementById('vctl');
+    if (!ctlEl) return;
+    ctlOpen = !ctlOpen;
+    ctlEl.classList.toggle('open', ctlOpen);
+    if (ctlOpen) { window.buildVitalsPanel(); refreshVitalsPanel(); }
+  };
+  (function () {
+    const vg = document.getElementById('vgear');
+    if (vg) vg.onclick = function () { window.toggleVitalsPanel(); };
+    window.buildVitalsPanel();
+  })();
+
   function loop() {
     t += 0.016;
     if (window.vitalsTick) window.vitalsTick();
