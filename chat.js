@@ -122,6 +122,13 @@
     if (vis.length) {
       const rw = window.reachWord || function () { return ''; };
       parts.push('[ТВОЯ РУКА: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' — ' + rw(i); }).join('; ') + ']');
+      /* подсказка: как подойти. Без неё он ходил по кругу, не зная, когда остановиться. */
+      const far = vis.filter(function (i) { return rw(i).indexOf('не дотянешься') === 0; });
+      if (far.length) {
+        parts.push('[ПОДСКАЗКА: до ' + far.map(function (i) { return i.emoji + ' ' + i.name; }).join(', ')
+          + ' не дотянуться. Чтобы подойти — поставь walkTo:"' + far[0].id
+          + '" — ты пойдёшь САМ и остановишься рядом (тебе сообщат "ДОШЁЛ"). Потом возьми (take). Не ходи наугад.]');
+      }
     }
     const poseWord = (st.lie > 0.4) ? 'ЛЕЖИШЬ на полу (ты сам лёг)' : (st.fall > 0.4) ? 'УПАЛ, лежишь на полу' : (st.sit > 0.5) ? 'сидишь' : 'стоишь';
     const whereWord = st.x < 0.35 ? 'слева в комнате' : st.x > 0.65 ? 'справа в комнате' : 'по центру комнаты';
