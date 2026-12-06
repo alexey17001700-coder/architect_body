@@ -144,6 +144,7 @@
       parts.push('[ТЫ ЛЕЖИШЬ УЖЕ: ' + v.lie + ' сек реального времени]');
     }
     if (window.__actionMsg) { parts.push('[РЕЗУЛЬТАТ ТВОЕГО ДЕЙСТВИЯ: ' + window.__actionMsg + ']'); window.__actionMsg = null; }
+    if (window.__manualVitals) { parts.push('[ИЛЬЯ ТОЛЬКО ЧТО ИЗМЕНИЛ ТЕБЕ САМ: ' + window.__manualVitals + ' — это его рука, не время. Ты чувствуешь это прямо сейчас.]'); window.__manualVitals = null; }
     return parts.join('\n');
   }
 
