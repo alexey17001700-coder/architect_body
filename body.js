@@ -202,24 +202,35 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   window.distWord = distWord;
 
   /* куда предмет относительно тела — чтобы он знал, куда смотреть и идти */
+  /* направление считается ОТ КОМНАТЫ (слева/справа), а не от поворота тела.
+     Раньше "впереди/позади" зависело от facing — а facing менялся при ходьбе.
+     Из-за этого он разворачивался на каждом шаге и бегал мимо предмета. */
   function dirTo(t) {
     const e = window.__eye || { x: W / 2, y: H / 2 };
     const p = thingPos(t);
     const dx = p.x - e.x, dy = p.y - e.y;
-    const f = window.getFacing ? window.getFacing() : 1;
-    const fwd = dx * f;   /* >0 — впереди, <0 — позади */
     let h = '';
-    if (fwd > W * 0.05) h = 'впереди';
-    else if (fwd < -W * 0.05) h = 'позади';
+    if (dx > W * 0.06) h = 'справа от тебя';
+    else if (dx < -W * 0.06) h = 'слева от тебя';
     let v = '';
-    if (dy > H * 0.05) v = 'ниже';
-    else if (dy < -H * 0.05) v = 'выше';
+    if (dy > H * 0.06) v = 'ниже';
+    else if (dy < -H * 0.06) v = 'выше';
     if (h && v) return h + ' и ' + v;
     if (h) return h;
     if (v) return 'прямо ' + v;
-    return 'прямо передо мной';
+    return 'прямо перед тобой';
   }
   window.dirTo = dirTo;
+
+  /* сколько шагов до предмета — чтобы он знал, далеко ли, а не угадывал */
+  function stepsTo(t) {
+    const p = thingPos(t);
+    const b = window.__body || { x: W / 2, y: H / 2 };
+    const step = (F.bh || 1) * 0.42;
+    const n = Math.abs(p.x - b.x) / step;
+    return Math.round(n * 10) / 10;
+  }
+  window.stepsTo = stepsTo;
 
   /* дотягивается ли рука до предмета — он должен видеть свою руку */
   function reachWord(t) {
