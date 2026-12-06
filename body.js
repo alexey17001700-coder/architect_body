@@ -663,7 +663,29 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       if (target.fall < 0.05) window.__fallMsg = false;
     }
     /* ходьба: меняем цель положения, тело плавно догоняет */
-    if (Math.abs(body.walk) > 0.02 && body.fall < 0.4 && (body.lie || 0) < 0.4) {
+    if (autoWalk !== null && autoWalk !== undefined) {
+      const it = findItem(autoWalk);
+      if (!it) {
+        window.__actionMsg = 'НЕ НАЙДЕНО: «' + autoWalk + '». Доступные id: ' + IDS + '.';
+        autoWalk = null; target.walk = 0;
+      } else if (body.fall > 0.4 || (body.lie || 0) > 0.4) {
+        window.__actionMsg = 'ТЫ ЛЕЖИШЬ и не можешь идти: сначала встань (lie:0, fall:0).';
+        autoWalk = null; target.walk = 0;
+      } else {
+        const p = thingPos(it);
+        const step = (F.bh || 1) * 0.42;
+        const d = Math.abs(p.x - target.x * W);
+        if (d < step * 0.55) {
+          autoWalk = null; target.walk = 0;
+          window.__actionMsg = 'ДОШЁЛ до ' + it.emoji + ' ' + it.name + ' — теперь возьми (take).';
+        } else {
+          const dir = p.x > target.x * W ? 1 : -1;
+          target.x = Math.max(0.06, Math.min(0.94, target.x + dir * 0.004));
+          target.walk = dir * 0.5;
+          facing = dir;
+        }
+      }
+    } else if (Math.abs(body.walk) > 0.02 && body.fall < 0.4 && (body.lie || 0) < 0.4) {
       target.x = Math.max(0.06, Math.min(0.94, target.x + body.walk * 0.004));
       facing = body.walk > 0 ? 1 : -1;   /* тело поворачивается туда, куда идёт */
     }
