@@ -209,7 +209,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   window.visibleItems = visibleItems;
 
   function focusItem() {
-    const vis = visibleItems();
+    const vis = visibleItems().filter(function (t) { return !t.hiddenBy; });
     if (!vis.length) return null;
     let best = null, bestA = 999;
     vis.forEach(function (t) {
