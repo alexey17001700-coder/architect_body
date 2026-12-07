@@ -108,7 +108,7 @@
       const n = vis.length;
       const w = (n % 10 === 1 && n % 100 !== 11) ? 'предмет'
               : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'предмета' : 'предметов');
-      parts.push('[ТЫ ВИДИШЬ СЕЙЧАС — ' + n + ' ' + w + ' в поле зрения: ' + vis.map(function (i) { const oc = window.occluderOf ? window.occluderOf(i) : null; return i.emoji + ' ' + i.name + ' (' + dw(i) + ', ' + (window.dirTo ? window.dirTo(i) : '') + (window.stepsTo ? ', ' + window.stepsTo(i) + ' шагов' : '') + (i.place === 'floor' ? ', на полу' : ', на столе') + (oc ? ', ЗАГОРОЖЕН ' + oc.emoji + ' ' + oc.name : '') + ')'; }).join(', ') + ']');
+      parts.push('[ТЫ ВИДИШЬ СЕЙЧАС — ' + n + ' ' + w + ' в поле зрения: ' + vis.map(function (i) { return i.emoji + ' ' + i.name + ' (' + dw(i) + ', ' + (window.dirTo ? window.dirTo(i) : '') + (window.stepsTo ? ', ' + window.stepsTo(i) + ' шагов' : '') + (i.place === 'floor' ? ', на полу' : ', на столе') + (i.hiddenBy ? ', ЗАГОРОЖЕН ' + i.hiddenBy : '') + ')'; }).join(', ') + ']');
       if (foc) {
         const others = vis.filter(function (i) { return i !== foc; }).map(function (i) { return i.emoji + ' ' + i.name; }).join(', ');
         parts.push('[ТЫ СМОТРИШЬ ПРЯМО НА: ' + foc.emoji + ' ' + foc.name
