@@ -338,6 +338,24 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     if (body.hand === it.id) { window.__actionMsg = 'УЖЕ В РУКЕ: ' + it.emoji + ' ' + it.name + ' — он уже у тебя, брать снова не нужно.'; return; }
     /* смотрим на предмет САМИ — не требуем отдельного шага от Архитектора */
     aimAt(it);
+    /* ПЕРЕКРЫТИЕ: чего не видишь — того не возьмёшь. Иначе рука хватает воздух. */
+    const oc = occludedBy(it);
+    if (oc) {
+      if (!ocStepDone) {
+        ocStepDone = true;
+        const op = thingPos(oc), ip = thingPos(it);
+        autoWalkOff = (ip.x >= op.x ? 1 : -1) * 0.13;   /* обходим помеху с той стороны, где предмет */
+        pendingTake = it.id;
+        autoWalk = it.id;
+        window.__actionMsg = 'НЕ ВИДИШЬ: ' + it.emoji + ' ' + it.name + ' СКРЫТ за ' + oc.emoji + ' ' + oc.name
+          + ' — между тобой и ним стоит ' + oc.name + '. Обхожу ' + oc.name + ' сбоку САМ. ЖДИ: как откроется, возьму.';
+        return;
+      }
+      window.__actionMsg = 'НЕ ВИДИШЬ: ' + it.emoji + ' ' + it.name + ' СКРЫТ за ' + oc.emoji + ' ' + oc.name
+        + '. Отойди в сторону (walk) и попробуй снова.';
+      return;
+    }
+    ocStepDone = false;
     const rw = reachWord(it);
     if (rw === 'не дотянешься — надо подойти') {
       /* далеко: идём сами и запоминаем, что надо взять по прибытии */
