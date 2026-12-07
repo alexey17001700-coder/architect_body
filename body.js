@@ -370,7 +370,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       if (k === 'eat')  { eatItem(patch[k]); return; }
       if (k === 'note') { writeNote(patch[k]); return; }
       if (k === 'walkTo') { autoWalk = patch[k]; return; }
-      if (k === 'stop') { autoWalk = null; target.walk = 0; return; }
+      if (k === 'stop') { autoWalk = null; pendingTake = null; target.walk = 0; return; }
       if (k in target) target[k] = patch[k];
     });
     if (typeof window.onBodyChange === 'function') window.onBodyChange(body);
