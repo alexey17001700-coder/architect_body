@@ -269,20 +269,29 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
 
   const IDS = 'cup, book, candle, plant, ball, bread';
 
+  /* повернуть тело и взгляд к предмету — тянуться к тому, чего не видишь, нельзя */
+  function aimAt(it) {
+    const e = window.__eye || { x: W / 2, y: H / 2 };
+    const p = thingPos(it);
+    const dx = p.x - e.x, dy = p.y - e.y;
+    if (Math.abs(dx) > W * 0.03) facing = dx > 0 ? 1 : -1;   /* повернуться в его сторону */
+    const ny = Math.max(-1, Math.min(1, dy / (H * 0.35)));
+    if (typeof target !== 'undefined' && target) { target.lookX = 0; target.lookY = ny; }
+    body.lookX = 0; body.lookY = ny;
+  }
+
   function takeItem(id) {
     const it = findItem(id);
     if (!it) { window.__actionMsg = 'НЕ НАЙДЕНО: «' + id + '». Доступные id: ' + IDS + '.'; return; }
     if (body.fall > 0.4 || (body.lie || 0) > 0.4) { window.__actionMsg = 'ТЫ ЛЕЖИШЬ и не можешь взять: сначала встань — поставь lie:0, lean:0, crouch:0, fall:0.'; return; }
     if (body.hand === it.id) { window.__actionMsg = 'УЖЕ В РУКЕ: ' + it.emoji + ' ' + it.name + ' — он уже у тебя, брать снова не нужно.'; return; }
-    /* чтобы взять — надо СМОТРЕТЬ на предмет: иначе не знаешь, где он и как далеко */
-    const foc = focusItem();
-    if (foc !== it) {
-      window.__actionMsg = 'ТЫ НЕ СМОТРИШЬ НА ' + it.emoji + ' ' + it.name + ': сначала направь взгляд на него (lookX/lookY), потом бери.';
-      return;
-    }
+    /* смотрим на предмет САМИ — не требуем отдельного шага от Архитектора */
+    aimAt(it);
     const rw = reachWord(it);
     if (rw === 'не дотянешься — надо подойти') {
-      window.__actionMsg = 'НЕ ДОТЯНУЛСЯ до ' + it.emoji + ' ' + it.name + ': подойди ближе (walk), потом возьми снова.';
+      /* далеко: идём сами и запоминаем, что надо взять по прибытии */
+      pendingTake = it.id; autoWalk = it.id;
+      window.__actionMsg = 'ДАЛЕКО до ' + it.emoji + ' ' + it.name + ' — иду к нему САМ. ЖДИ: как дойду, возьму. НЕ повторяй take и не ставь walk.';
       return;
     }
     if (body.hand && body.hand !== it.id) releaseItem();
