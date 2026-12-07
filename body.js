@@ -172,9 +172,38 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
     return { ang: Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI, dist: d };
   }
 
+  /* ПЕРЕКРЫТИЕ: если между глазом и предметом стоит другой предмет — он его НЕ видит.
+     Раньше проверялся только угол, поэтому мяч за свечкой считался видимым. */
+  function occludedBy(t) {
+    const e = window.__eye || { x: W / 2, y: H / 2 };
+    const p = thingPos(t);
+    const dx = p.x - e.x, dy = p.y - e.y;
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const rad = (F.bh || 1) * 0.30;   /* «толщина» предмета на луче */
+    let best = null, bestD = 99999;
+    const all = allThings();
+    for (let i = 0; i < all.length; i++) {
+      const o = all[i];
+      if (o === t) continue;
+      const q = thingPos(o);
+      const ox = q.x - e.x, oy = q.y - e.y;
+      const proj = ox * ux + oy * uy;              /* вдоль луча */
+      if (proj <= 0 || proj >= len) continue;      /* не между глазом и предметом */
+      const perp = Math.abs(-ox * uy + oy * ux);   /* поперёк луча */
+      if (perp < rad && proj < bestD) { bestD = proj; best = o; }
+    }
+    return best;
+  }
+  window.occludedBy = occludedBy;
+
   function visibleItems() {
     const v = allThings().filter(function (t) { return angleTo(t).ang < FOV_HALF; });
-    v.forEach(function (t) { t.seen = true; });
+    v.forEach(function (t) {
+      const o = occludedBy(t);
+      t.hiddenBy = o ? o.name : null;
+      if (!o) t.seen = true;   /* скрытое он сейчас не видит — только помнит, что было */
+    });
     return v;
   }
   window.visibleItems = visibleItems;
