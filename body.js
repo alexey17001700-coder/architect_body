@@ -753,17 +753,19 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
       } else {
         const p = thingPos(it);
         const step = (F.bh || 1) * 0.42;
-        const d = Math.abs(p.x - target.x * W);
+        const tx = p.x + autoWalkOff * W;   /* цель со сдвигом — обход помехи */
+        const d = Math.abs(tx - target.x * W);
         if (d < step * 0.55) {
-          autoWalk = null; target.walk = 0;
+          autoWalk = null; target.walk = 0; autoWalkOff = 0;
           if (pendingTake === it.id) {
             pendingTake = null;
             takeItem(it.id);   /* сам напишет «ВЗЯЛ» или причину */
+            ocStepDone = false;   /* в следующий раз снова можно обойти помеху */
           } else {
             window.__actionMsg = 'ДОШЁЛ до ' + it.emoji + ' ' + it.name + ' — теперь возьми (take).';
           }
         } else {
-          const dir = p.x > target.x * W ? 1 : -1;
+          const dir = tx > target.x * W ? 1 : -1;
           target.x = Math.max(0.06, Math.min(0.94, target.x + dir * 0.004));
           target.walk = dir * 0.5;
           facing = dir;
