@@ -223,25 +223,7 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
   function seenItems() { return allThings().filter(function (t) { return t.seen; }); }
   window.seenItems = seenItems;
 
-  /* ЧТО ЗАГОРАЖИВАЕТ ПРЕДМЕТ — ближний предмет почти на том же направлении.
-     Раньше он видел оба предмета как равные и тянулся сквозь ближний. */
-  function occluderOf(t) {
-    const e = window.__eye || { x: W / 2, y: H / 2 };
-    const p = thingPos(t);
-    const dT = Math.sqrt((p.x - e.x) * (p.x - e.x) + (p.y - e.y) * (p.y - e.y)) || 1;
-    let best = null, bestD = 1e9;
-    allThings().forEach(function (o) {
-      if (o === t) return;
-      const q = thingPos(o);
-      const dO = Math.sqrt((q.x - e.x) * (q.x - e.x) + (q.y - e.y) * (q.y - e.y)) || 1;
-      if (dO >= dT * 0.82) return;                 /* не ближе — не загораживает */
-      const cross = Math.abs((p.x - e.x) * (q.y - e.y) - (p.y - e.y) * (q.x - e.x)) / (dT * dO);
-      const ang = Math.asin(Math.max(-1, Math.min(1, cross))) * 180 / Math.PI;
-      if (ang < 9 && dO < bestD) { bestD = dO; best = o; }
-    });
-    return best;
-  }
-  window.occluderOf = occluderOf;
+  /* (перекрытие считает occludedBy выше — дубль не нужен) */
 
   /* расстояние словами — как человек понимает близко/далеко */
   function distWord(t) {
