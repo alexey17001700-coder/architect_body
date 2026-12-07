@@ -687,7 +687,12 @@ F.clock = { x: W * 0.66, y: H * 0.20, r: Math.max(26, Math.min(W, H) * 0.062) };
         const d = Math.abs(p.x - target.x * W);
         if (d < step * 0.55) {
           autoWalk = null; target.walk = 0;
-          window.__actionMsg = 'ДОШЁЛ до ' + it.emoji + ' ' + it.name + ' — теперь возьми (take).';
+          if (pendingTake === it.id) {
+            pendingTake = null;
+            takeItem(it.id);   /* сам напишет «ВЗЯЛ» или причину */
+          } else {
+            window.__actionMsg = 'ДОШЁЛ до ' + it.emoji + ' ' + it.name + ' — теперь возьми (take).';
+          }
         } else {
           const dir = p.x > target.x * W ? 1 : -1;
           target.x = Math.max(0.06, Math.min(0.94, target.x + dir * 0.004));
